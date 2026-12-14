@@ -159,6 +159,44 @@ export type CustomerSummary = {
   email: string;
 };
 
+export type Customer = EntityTimestamps & {
+  id: EntityId;
+  name: string;
+  email: string;
+  phone: string | null;
+  avatarUrl: string | null;
+  accountStatus: AccountStatus;
+  /** False for guest customers created from orders without an app account. */
+  registered: boolean;
+  lastLoginAt: string | null;
+  orderCount: number;
+  totalSpent: number;
+};
+
+export type CustomerAddress = {
+  id: EntityId;
+  label: string | null;
+  name: string;
+  phone: string | null;
+  line1: string;
+  line2: string | null;
+  city: string;
+  region: string | null;
+  postalCode: string | null;
+  country: string;
+  isDefault: boolean;
+};
+
+export type CustomerDetail = Customer & {
+  addresses: CustomerAddress[];
+  recentOrders: Order[];
+  stats: {
+    orderCount: number;
+    totalSpent: number;
+    lastOrderAt: string | null;
+  };
+};
+
 export type OrderItem = {
   id: EntityId;
   productId: EntityId;

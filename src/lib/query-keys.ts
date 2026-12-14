@@ -33,6 +33,12 @@ export const queryKeys = {
     lists: () => ["users", "list"] as const,
     list: (request: PageRequest<string>) => ["users", "list", request] as const,
   },
+  customers: {
+    all: () => ["customers"] as const,
+    lists: () => ["customers", "list"] as const,
+    list: (request: PageRequest<string>) => ["customers", "list", request] as const,
+    detail: (id: string) => ["customers", "detail", id] as const,
+  },
   roles: {
     all: () => ["roles"] as const,
   },

@@ -27,6 +27,7 @@ import {
   Star,
   TicketPercent,
   UserRound,
+  Contact,
   Users,
   Warehouse,
 } from "lucide-react";
@@ -59,6 +60,7 @@ const routeIcons: Record<
   Deals: TicketPercent,
   Reviews: Star,
   Profile: UserRound,
+  Customers: Contact,
   Users,
   Permissions: ShieldCheck,
   Notifications: Bell,
