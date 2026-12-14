@@ -1,0 +1,229 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --background: #f4f7fb;
+  --foreground: #18212f;
+  --card: #ffffff;
+  --card-foreground: #18212f;
+  --popover: #ffffff;
+  --popover-foreground: #18212f;
+  --primary: #16756a;
+  --primary-foreground: #ffffff;
+  --secondary: #e7edf5;
+  --secondary-foreground: #213246;
+  --muted: #edf2f7;
+  --muted-foreground: #67758a;
+  --accent: #eef2ff;
+  --accent-foreground: #3730a3;
+  --destructive: #c24132;
+  --destructive-foreground: #ffffff;
+  --border: #d9e2ec;
+  --input: #ccd7e2;
+  --ring: #2a9d8f;
+  --surface: #ffffffcc;
+  --surface-strong: #ffffff;
+  --chart-1: #16756a;
+  --chart-2: #4f46e5;
+  --chart-3: #f59e0b;
+  --chart-4: #db2777;
+  --chart-5: #0ea5e9;
+}
+
+.dark {
+  --background: #0d131b;
+  --foreground: #edf4fb;
+  --card: #141c26;
+  --card-foreground: #edf4fb;
+  --popover: #151e28;
+  --popover-foreground: #edf4fb;
+  --primary: #54d3c3;
+  --primary-foreground: #06110f;
+  --secondary: #223044;
+  --secondary-foreground: #eff6ff;
+  --muted: #1e2937;
+  --muted-foreground: #a9b7c9;
+  --accent: #232b55;
+  --accent-foreground: #c7d2fe;
+  --destructive: #f97066;
+  --destructive-foreground: #1f0a08;
+  --border: #2d3b4e;
+  --input: #3b4a60;
+  --ring: #68e2d5;
+  --surface: #141c26d9;
+  --surface-strong: #182231;
+  --chart-1: #54d3c3;
+  --chart-2: #8b8cf6;
+  --chart-3: #fbbf24;
+  --chart-4: #f472b6;
+  --chart-5: #38bdf8;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-surface: var(--surface);
+  --color-surface-strong: var(--surface-strong);
+  --font-sans: Arial, Helvetica, sans-serif;
+  --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+  text-rendering: optimizeLegibility;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button:not(:disabled),
+a[href],
+summary,
+select:not(:disabled),
+input[type="checkbox"]:not(:disabled),
+input[type="radio"]:not(:disabled),
+label[for],
+[role="button"]:not([aria-disabled="true"]) {
+  cursor: pointer;
+}
+
+button:disabled,
+select:disabled,
+input:disabled,
+textarea:disabled,
+[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--primary) 24%, transparent);
+}
+
+.app-background {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--background) 88%, white) 0%, var(--background) 34rem),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0,
+      transparent 34px,
+      color-mix(in srgb, var(--border) 28%, transparent) 35px
+    );
+}
+
+.dark .app-background {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--background) 84%, #1d2b3d) 0%, var(--background) 34rem),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0,
+      transparent 34px,
+      color-mix(in srgb, var(--border) 20%, transparent) 35px
+    );
+}
+
+.surface-panel {
+  border: 1px solid color-mix(in srgb, var(--border) 86%, transparent);
+  background: var(--surface);
+  box-shadow: 0 1px 2px color-mix(in srgb, #0f172a 8%, transparent),
+    0 12px 32px color-mix(in srgb, #0f172a 6%, transparent);
+}
+
+.dark .surface-panel {
+  box-shadow: 0 1px 2px color-mix(in srgb, #000 28%, transparent),
+    0 16px 40px color-mix(in srgb, #000 20%, transparent);
+}
+
+.soft-divider {
+  border-color: color-mix(in srgb, var(--border) 78%, transparent);
+}
+
+.visual-table {
+  border-spacing: 0 0.35rem;
+  border-collapse: separate;
+}
+
+.visual-table tbody tr {
+  background: color-mix(in srgb, var(--card) 78%, transparent);
+}
+
+.visual-table tbody td:first-child {
+  border-bottom-left-radius: 8px;
+  border-top-left-radius: 8px;
+}
+
+.visual-table tbody td:last-child {
+  border-bottom-right-radius: 8px;
+  border-top-right-radius: 8px;
+}
+
+@keyframes toast-slide-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes toast-progress {
+  from {
+    transform: scaleX(1);
+  }
+
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.toast-enter {
+  animation: toast-slide-in 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.toast-progress {
+  animation-name: toast-progress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast-enter,
+  .toast-progress {
+    animation: none;
+  }
+}

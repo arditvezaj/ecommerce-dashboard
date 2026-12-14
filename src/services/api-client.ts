@@ -1,0 +1,321 @@
+"use client";
+
+import { env } from "@/lib/env";
+import { ApiError } from "@/lib/errors";
+import { useAuthStore } from "@/stores/auth-store";
+import type {
+  ApiErrorCode,
+  ApiErrorResponse,
+  AuthTokens,
+  BulkActionResult,
+  CsvExportResponse,
+  PageRequest,
+  PaginatedResponse,
+} from "@/types/api";
+import type { User } from "@/types/domain";
+
+type RequestMethod = "GET" | "POST" | "PATCH" | "DELETE";
+
+type QueryValue = string | number | boolean | null | undefined;
+export type QueryParams = Record<string, QueryValue | readonly QueryValue[]>;
+
+type RequestOptions<TBody> = {
+  method?: RequestMethod;
+  path: string;
+  query?: QueryParams;
+  body?: TBody;
+  auth?: boolean;
+  retryOnUnauthorized?: boolean;
+};
+
+type FormRequestOptions = Omit<RequestOptions<FormData>, "body"> & {
+  formData: FormData;
+};
+
+type AuthResult = {
+  user: User;
+  tokens: AuthTokens;
+};
+
+const apiBaseUrl = env.apiBaseUrl.replace(/\/$/, "");
+let refreshPromise: Promise<string | null> | null = null;
+
+const statusCodeMap: Record<number, ApiErrorCode> = {
+  401: "UNAUTHORIZED",
+  403: "FORBIDDEN",
+  404: "NOT_FOUND",
+  409: "CONFLICT",
+  422: "VALIDATION_ERROR",
+};
+
+function appendQueryValue(params: URLSearchParams, key: string, value: QueryValue) {
+  if (value === undefined || value === null || value === "") {
+    return;
+  }
+
+  params.append(key, String(value));
+}
+
+export function buildQueryString(query: QueryParams | undefined) {
+  const params = new URLSearchParams();
+
+  for (const [key, value] of Object.entries(query ?? {})) {
+    if (Array.isArray(value)) {
+      value.forEach((item) => appendQueryValue(params, key, item));
+    } else {
+      appendQueryValue(params, key, value as QueryValue);
+    }
+  }
+
+  const queryString = params.toString();
+  return queryString ? `?${queryString}` : "";
+}
+
+export function buildListQuery<TSort extends string>(
+  request: PageRequest<TSort> & Record<string, unknown>,
+): QueryParams {
+  const { sort, ...rest } = request;
+  const query: QueryParams = {
+    page: request.page,
+    pageSize: request.pageSize,
+    search: request.search,
+    sortField: sort?.field,
+    sortDirection: sort?.direction,
+  };
+
+  for (const [key, value] of Object.entries(rest)) {
+    if (["page", "pageSize", "search"].includes(key)) {
+      continue;
+    }
+
+    if (value === "all" || value === false || value === undefined || value === null || value === "") {
+      continue;
+    }
+
+    if (Array.isArray(value)) {
+      if (value.length > 0) {
+        query[key] = value as readonly QueryValue[];
+      }
+      continue;
+    }
+
+    if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
+      query[key] = value;
+    }
+  }
+
+  return query;
+}
+
+export function listQueryBody<TSort extends string>(
+  request: PageRequest<TSort> & Record<string, unknown>,
+) {
+  const query = buildListQuery(request);
+  return Object.fromEntries(
+    Object.entries(query).map(([key, value]) => [
+      key,
+      Array.isArray(value) ? value.filter((item) => item !== undefined && item !== null) : value,
+    ]),
+  );
+}
+
+function buildUrl(path: string, query?: QueryParams) {
+  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+  return `${apiBaseUrl}${normalizedPath}${buildQueryString(query)}`;
+}
+
+function authHeader(accessToken?: string | null): Record<string, string> {
+  return accessToken ? { Authorization: `Bearer ${accessToken}` } : {};
+}
+
+function mergeHeaders(headers: HeadersInit | undefined, extraHeaders: Record<string, string>) {
+  const merged = new Headers(headers);
+
+  for (const [key, value] of Object.entries(extraHeaders)) {
+    merged.set(key, value);
+  }
+
+  return merged;
+}
+
+async function parseJsonResponse<TResponse>(response: Response): Promise<TResponse> {
+  if (response.status === 204) {
+    return undefined as TResponse;
+  }
+
+  const text = await response.text();
+  if (!text) {
+    return undefined as TResponse;
+  }
+
+  return JSON.parse(text) as TResponse;
+}
+
+async function toApiError(response: Response): Promise<ApiError> {
+  const fallback: ApiErrorResponse = {
+    code: statusCodeMap[response.status] ?? "SERVER_ERROR",
+    message: `Request failed with status ${response.status}.`,
+    requestId: response.headers.get("x-request-id") ?? undefined,
+  };
+
+  const payload = await response
+    .json()
+    .catch(() => fallback) as Partial<ApiErrorResponse>;
+
+  return new ApiError({
+    code: payload.code ?? fallback.code,
+    message: payload.message ?? fallback.message,
+    issues: payload.issues,
+    requestId: payload.requestId ?? fallback.requestId,
+  });
+}
+
+async function refreshAuthSession() {
+  if (refreshPromise) {
+    return refreshPromise;
+  }
+
+  const refreshToken = useAuthStore.getState().refreshToken;
+  if (!refreshToken) {
+    useAuthStore.getState().logout();
+    return null;
+  }
+
+  refreshPromise = fetch(buildUrl("/auth/refresh"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ refreshToken }),
+  })
+    .then(async (response) => {
+      if (!response.ok) {
+        useAuthStore.getState().logout();
+        return null;
+      }
+
+      const result = await parseJsonResponse<AuthResult>(response);
+      useAuthStore.getState().setSession(result.user, result.tokens);
+      return result.tokens.accessToken;
+    })
+    .catch(() => {
+      useAuthStore.getState().logout();
+      return null;
+    })
+    .finally(() => {
+      refreshPromise = null;
+    });
+
+  return refreshPromise;
+}
+
+async function fetchWithRefresh(
+  path: string,
+  init: RequestInit,
+  query: QueryParams | undefined,
+  auth: boolean,
+  retryOnUnauthorized: boolean,
+) {
+  const accessToken = auth ? useAuthStore.getState().accessToken : null;
+  const response = await fetch(buildUrl(path, query), {
+    ...init,
+    headers: mergeHeaders(init.headers, auth ? authHeader(accessToken) : {}),
+  });
+
+  if (!auth || !retryOnUnauthorized || response.status !== 401) {
+    return response;
+  }
+
+  const nextAccessToken = await refreshAuthSession();
+  if (!nextAccessToken) {
+    return response;
+  }
+
+  return fetch(buildUrl(path, query), {
+    ...init,
+    headers: mergeHeaders(init.headers, authHeader(nextAccessToken)),
+  });
+}
+
+export async function requestJson<TResponse, TBody = unknown>({
+  method = "GET",
+  path,
+  query,
+  body,
+  auth = true,
+  retryOnUnauthorized = true,
+}: RequestOptions<TBody>): Promise<TResponse> {
+  const response = await fetchWithRefresh(
+    path,
+    {
+      method,
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    },
+    query,
+    auth,
+    retryOnUnauthorized,
+  );
+
+  if (!response.ok) {
+    throw await toApiError(response);
+  }
+
+  return parseJsonResponse<TResponse>(response);
+}
+
+export async function requestFormData<TResponse>({
+  method = "POST",
+  path,
+  query,
+  formData,
+  auth = true,
+  retryOnUnauthorized = true,
+}: FormRequestOptions): Promise<TResponse> {
+  const response = await fetchWithRefresh(
+    path,
+    {
+      method,
+      body: formData,
+    },
+    query,
+    auth,
+    retryOnUnauthorized,
+  );
+
+  if (!response.ok) {
+    throw await toApiError(response);
+  }
+
+  return parseJsonResponse<TResponse>(response);
+}
+
+export function collectionData<TItem>(
+  response: PaginatedResponse<TItem> | TItem[],
+): TItem[] {
+  return Array.isArray(response) ? response : response.data;
+}
+
+export function asBulkActionResult(
+  response: BulkActionResult | null | undefined,
+  affectedIds: readonly string[],
+): BulkActionResult {
+  return response?.affectedIds && response?.skippedIds
+    ? response
+    : { affectedIds: [...affectedIds], skippedIds: [] };
+}
+
+export async function requestCsvExport<TBody>(
+  path: string,
+  body: TBody,
+): Promise<CsvExportResponse> {
+  return requestJson<CsvExportResponse, TBody>({
+    method: "POST",
+    path,
+    body,
+  });
+}
+
+export function shouldUseMockApi() {
+  return env.apiMode === "mock";
+}
