@@ -37,10 +37,10 @@ import {
   useOrderMutations,
   useOrders,
 } from "@/features/orders/hooks/use-orders";
+import { useCurrencyFormatter } from "@/features/settings/hooks/use-app-settings";
 import {
   cn,
   downloadCsvExport,
-  formatCurrency,
   formatDate,
   formatDateTime,
 } from "@/lib/utils";
@@ -116,6 +116,7 @@ export function OrdersPage() {
   const selectedOrder = orderDetailQuery.data ?? selectedOrderPreview;
   const mutations = useOrderMutations();
   const pushToast = useToastStore((state) => state.pushToast);
+  const formatCurrency = useCurrencyFormatter();
 
   const columns = useMemo<readonly DataTableColumn<Order, OrderSortField>[]>(
     () => [
@@ -179,7 +180,7 @@ export function OrdersPage() {
         ),
       },
     ],
-    [],
+    [formatCurrency],
   );
 
   const exportOrders = () => {

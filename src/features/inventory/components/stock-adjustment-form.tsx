@@ -9,6 +9,7 @@ import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { FormField } from "@/components/shared/form-field";
 import { stockAdjustmentSchema, type StockAdjustmentFormValues } from "@/schemas/inventory";
+import { useAppSettings } from "@/features/settings/hooks/use-app-settings";
 import type { StockAdjustmentInput } from "@/services/inventory-service";
 import type { Product, Warehouse } from "@/types/domain";
 
@@ -27,12 +28,16 @@ export function StockAdjustmentForm({
   onSubmit: (input: StockAdjustmentInput) => Promise<void> | void;
   onCancel: () => void;
 }) {
+  const { defaultWarehouseId } = useAppSettings();
+  const initialWarehouseId = warehouses.some((warehouse) => warehouse.id === defaultWarehouseId)
+    ? defaultWarehouseId
+    : warehouses[0]?.id ?? "";
   const form = useForm<StockAdjustmentFormValues>({
     resolver: zodResolver(stockAdjustmentSchema),
     defaultValues: {
       productId: products[0]?.id ?? "",
       variantId: products[0]?.variants[0]?.id ?? "",
-      warehouseId: warehouses[0]?.id ?? "",
+      warehouseId: initialWarehouseId,
       quantity: 0,
       reason: "manual-correction",
       note: "",

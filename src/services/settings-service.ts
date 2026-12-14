@@ -26,7 +26,7 @@ export type SettingsOverview = {
   settings: AppSettings;
 };
 
-const defaultSettings: AppSettings = {
+export const defaultSettings: AppSettings = {
   storeName: "",
   storeDescription: "",
   supportEmail: "",

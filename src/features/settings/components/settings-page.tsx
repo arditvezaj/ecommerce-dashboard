@@ -130,7 +130,7 @@ export function SettingsPage() {
                   <MetricChip label="Currency" value={overviewQuery.data.settings.defaultCurrency} tone="teal" />
                   <MetricChip
                     label="Approval"
-                    value={formatCurrency(overviewQuery.data.settings.orderApprovalThreshold)}
+                    value={formatCurrency(overviewQuery.data.settings.orderApprovalThreshold, overviewQuery.data.settings.defaultCurrency)}
                     tone="amber"
                   />
                   <MetricChip

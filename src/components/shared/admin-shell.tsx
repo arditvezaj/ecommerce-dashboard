@@ -42,6 +42,7 @@ import { cn } from "@/lib/utils";
 import { authService } from "@/services/auth-service";
 import { useCurrentPermissions } from "@/features/auth/hooks/use-current-permissions";
 import { useSettingsOverview } from "@/features/settings/hooks/use-settings-overview";
+import { useAppSettings } from "@/features/settings/hooks/use-app-settings";
 import { useI18n } from "@/i18n/i18n-provider";
 import { useAuthStore } from "@/stores/auth-store";
 import { useUiStore } from "@/stores/ui-store";
@@ -67,22 +68,30 @@ const routeIcons: Record<
 
 function BrandMark({ collapsed = false }: { collapsed?: boolean }) {
   const { t } = useI18n();
+  const { storeName, storeLogoUrl } = useAppSettings();
+  const brandName = storeName.trim() || "Ecommerce";
   return (
     <Link href="/dashboard" className="flex min-w-0 items-center gap-3">
       <span className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/15 bg-card shadow-[0_14px_28px_color-mix(in_srgb,var(--primary)_28%,transparent)]">
-        <Image
-          src="/brand/app-icon.png"
-          alt={t("Ecommerce Admin")}
-          fill
-          sizes="40px"
-          className="object-cover"
-          priority
-        />
+        {storeLogoUrl ? (
+          // Uploaded logos can live on any host, so skip next/image's domain allow-list.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={storeLogoUrl} alt={brandName} className="h-full w-full object-cover" />
+        ) : (
+          <Image
+            src="/brand/app-icon.png"
+            alt={t("Ecommerce Admin")}
+            fill
+            sizes="40px"
+            className="object-cover"
+            priority
+          />
+        )}
         <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-card bg-emerald-400" />
       </span>
       {!collapsed ? (
         <span className="min-w-0 leading-tight">
-          <span className="block truncate text-sm font-bold">ECOMMERCE</span>
+          <span className="block truncate text-sm font-bold uppercase">{brandName}</span>
           <span className="block truncate text-[11px] font-medium text-muted-foreground">
             {t("Commerce operations")}
           </span>

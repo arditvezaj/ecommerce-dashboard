@@ -17,7 +17,7 @@ import {
 } from "@/features/settings/components/platform-setting-forms";
 import { useSettingsMutations } from "@/features/settings/hooks/use-settings-overview";
 import { useI18n } from "@/i18n/i18n-provider";
-import { formatCurrency } from "@/lib/utils";
+import { useCurrencyFormatter } from "@/features/settings/hooks/use-app-settings";
 import type { UpsertDealInput } from "@/services/deals-service";
 import type {
   UpsertPaymentMethodInput,
@@ -56,6 +56,7 @@ export function PlatformManagementPanels({
   const settingsMutations = useSettingsMutations();
   const pushToast = useToastStore((state) => state.pushToast);
   const { t } = useI18n();
+  const formatCurrency = useCurrencyFormatter();
 
   const closeDialog = () => {
     setOpenDialog(null);

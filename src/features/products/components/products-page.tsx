@@ -19,7 +19,8 @@ import { useBrands, useCategories } from "@/features/categories/hooks/use-catalo
 import { ProductForm } from "@/features/products/components/product-form";
 import { useProductMutations, useProducts } from "@/features/products/hooks/use-products";
 import { useI18n } from "@/i18n/i18n-provider";
-import { downloadCsvExport, formatCurrency, formatDate, formatNumber } from "@/lib/utils";
+import { useCurrencyFormatter } from "@/features/settings/hooks/use-app-settings";
+import { downloadCsvExport, formatDate, formatNumber } from "@/lib/utils";
 import type { ProductListRequest, ProductSortField } from "@/services/products-service";
 import { useToastStore } from "@/stores/toast-store";
 import type { Product, ProductStatus } from "@/types/domain";
@@ -47,6 +48,7 @@ export function ProductsPage() {
   const mutations = useProductMutations();
   const pushToast = useToastStore((state) => state.pushToast);
   const { t } = useI18n();
+  const formatCurrency = useCurrencyFormatter();
 
   const columns = useMemo<readonly DataTableColumn<Product, ProductSortField>[]>(
     () => [
@@ -129,7 +131,7 @@ export function ProductsPage() {
         className: "text-right",
       },
     ],
-    [],
+    [formatCurrency],
   );
 
   const submitProduct = async (input: Parameters<typeof mutations.createProduct.mutateAsync>[0]) => {

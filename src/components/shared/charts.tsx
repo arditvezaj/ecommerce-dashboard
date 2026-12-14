@@ -1,7 +1,8 @@
 "use client";
 
 import { useI18n } from "@/i18n/i18n-provider";
-import { formatCurrency, formatNumber } from "@/lib/utils";
+import { useCurrencyFormatter } from "@/features/settings/hooks/use-app-settings";
+import { formatNumber } from "@/lib/utils";
 
 type SalesPoint = {
   label: string;
@@ -37,6 +38,7 @@ const linePoints = (
 
 export function RevenueAreaChart({ data }: { data: readonly SalesPoint[] }) {
   const { t } = useI18n();
+  const formatCurrency = useCurrencyFormatter();
   const width = 720;
   const height = 300;
   const padding = 32;

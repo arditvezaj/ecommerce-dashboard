@@ -18,16 +18,17 @@ import { StatusBadge } from "@/components/shared/status-badge";
 import { DealForm } from "@/features/deals/components/deal-form";
 import { useDealMutations, useDeals } from "@/features/deals/hooks/use-deals";
 import { useI18n } from "@/i18n/i18n-provider";
+import { useAppSettings } from "@/features/settings/hooks/use-app-settings";
 import { downloadCsvExport, formatCurrency, formatDate, formatNumber } from "@/lib/utils";
 import type { DealListRequest, DealSortField } from "@/services/deals-service";
 import { useToastStore } from "@/stores/toast-store";
-import type { Coupon } from "@/types/domain";
+import type { AppSettings, Coupon } from "@/types/domain";
 
 const dealTypes: Array<Coupon["type"] | "all"> = ["all", "percentage", "fixed"];
 const activeStates: Array<DealListRequest["active"]> = ["all", "active", "inactive"];
 
-const formatDealValue = (deal: Coupon) =>
-  deal.type === "percentage" ? `${deal.value}%` : formatCurrency(deal.value);
+const formatDealValue = (deal: Coupon, currency: AppSettings["defaultCurrency"]) =>
+  deal.type === "percentage" ? `${deal.value}%` : formatCurrency(deal.value, currency);
 
 const formatDealWindow = (deal: Coupon) => {
   if (!deal.startsAt && !deal.endsAt) {
@@ -56,6 +57,7 @@ export function DealsPage() {
   const mutations = useDealMutations();
   const pushToast = useToastStore((state) => state.pushToast);
   const { t } = useI18n();
+  const { defaultCurrency } = useAppSettings();
 
   const columns = useMemo<readonly DataTableColumn<Coupon, DealSortField>[]>(
     () => [
@@ -81,7 +83,7 @@ export function DealsPage() {
         header: "Value",
         sortable: "value",
         cell: (deal) => (
-          <span className="font-semibold text-primary">{formatDealValue(deal)}</span>
+          <span className="font-semibold text-primary">{formatDealValue(deal, defaultCurrency)}</span>
         ),
       },
       {
@@ -154,7 +156,7 @@ export function DealsPage() {
         className: "text-right",
       },
     ],
-    [mutations.bulkSetDealActive, pushToast],
+    [defaultCurrency, mutations.bulkSetDealActive, pushToast],
   );
 
   const submitDeal = async (input: Parameters<typeof mutations.createDeal.mutateAsync>[0]) => {

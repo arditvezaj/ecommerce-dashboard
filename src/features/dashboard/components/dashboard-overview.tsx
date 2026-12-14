@@ -5,12 +5,15 @@ import {
   ArrowUpRight,
   CalendarDays,
   Clock,
+  Banknote,
   DollarSign,
+  Euro,
   PackageSearch,
   Radio,
   ShoppingCart,
   Sparkles,
   Users,
+  type LucideIcon,
 } from "lucide-react";
 import { useState } from "react";
 import { RouteGuard } from "@/components/shared/route-guard";
@@ -25,9 +28,17 @@ import {
 } from "@/components/shared/charts";
 import { MetricChip, VisualRow } from "@/components/shared/section-panel";
 import { useI18n } from "@/i18n/i18n-provider";
-import { formatCurrency, formatDateTime, formatNumber } from "@/lib/utils";
+import { useAppSettings, useCurrencyFormatter } from "@/features/settings/hooks/use-app-settings";
+import { formatDateTime, formatNumber } from "@/lib/utils";
 import type { DashboardRange } from "@/services/dashboard-service";
+import type { AppSettings } from "@/types/domain";
 import { useDashboardMetrics } from "@/features/dashboard/components/use-dashboard-metrics";
+
+const currencyIcons: Record<AppSettings["defaultCurrency"], LucideIcon> = {
+  USD: DollarSign,
+  EUR: Euro,
+  HUF: Banknote,
+};
 
 const ranges: Array<{ label: string; value: DashboardRange }> = [
   { label: "7D", value: "7d" },
@@ -148,6 +159,8 @@ export function DashboardOverview() {
   const [range, setRange] = useState<DashboardRange>("30d");
   const metricsQuery = useDashboardMetrics(range);
   const { t } = useI18n();
+  const formatCurrency = useCurrencyFormatter();
+  const { defaultCurrency } = useAppSettings();
 
   return (
     <RouteGuard module="dashboard" action="view">
@@ -168,7 +181,7 @@ export function DashboardOverview() {
               <MetricTile
                 label="Total revenue"
                 value={formatCurrency(metricsQuery.data.totalRevenue)}
-                icon={DollarSign}
+                icon={currencyIcons[defaultCurrency]}
                 detail="+12.8% vs previous range"
                 accent="var(--chart-1)"
               />
