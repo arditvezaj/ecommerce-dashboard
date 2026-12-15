@@ -149,7 +149,7 @@ function RangeSwitcher({
             className={cn(
               "h-8 rounded-lg px-3.5 text-xs font-semibold transition-colors",
               selected
-                ? "bg-white text-[var(--hero-from)] shadow-sm"
+                ? "bg-white text-(--hero-from) shadow-sm"
                 : "text-white/80 hover:bg-white/10 hover:text-white",
             )}
           >
@@ -193,7 +193,7 @@ function KpiCard({
             color,
           }}
         >
-          <Icon className="h-[18px] w-[18px]" aria-hidden />
+          <Icon className="h-4.5 w-4.5" aria-hidden />
         </span>
         <span className="min-w-0 truncate text-xs font-medium text-muted-foreground sm:text-sm">{t(label)}</span>
       </div>
@@ -320,16 +320,16 @@ function DashboardSkeleton() {
     <div className="space-y-6">
       <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         {Array.from({ length: 4 }).map((_, index) => (
-          <Skeleton key={index} className="h-[132px] rounded-2xl" />
+          <Skeleton key={index} className="h-33 rounded-2xl" />
         ))}
       </div>
       <div className="grid gap-6 xl:grid-cols-3">
-        <Skeleton className="h-[360px] rounded-2xl xl:col-span-2" />
-        <Skeleton className="h-[360px] rounded-2xl" />
+        <Skeleton className="h-90 rounded-2xl xl:col-span-2" />
+        <Skeleton className="h-90 rounded-2xl" />
       </div>
       <div className="grid gap-6 xl:grid-cols-2">
-        <Skeleton className="h-[320px] rounded-2xl" />
-        <Skeleton className="h-[320px] rounded-2xl" />
+        <Skeleton className="h-80 rounded-2xl" />
+        <Skeleton className="h-80 rounded-2xl" />
       </div>
     </div>
   );
@@ -354,12 +354,12 @@ export function DashboardOverview() {
     <RouteGuard module="dashboard" action="view">
       <div className="space-y-6 px-4 py-6 sm:px-8 sm:py-8">
         <header className="hero-gradient relative overflow-hidden rounded-3xl px-6 py-7 text-white shadow-[0_20px_48px_-24px_color-mix(in_srgb,var(--hero-from)_70%,transparent)] sm:px-8 sm:py-8">
-          <div className="hero-pattern pointer-events-none absolute inset-0 opacity-60 [mask-image:linear-gradient(90deg,transparent,black_70%)]" aria-hidden />
+          <div className="hero-pattern pointer-events-none absolute inset-0 opacity-60 mask-[linear-gradient(90deg,transparent,black_70%)]" aria-hidden />
           <div className="pointer-events-none absolute -bottom-24 -right-10 h-64 w-64 rounded-full bg-white/10 blur-3xl" aria-hidden />
           <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div className="min-w-0">
               <p className="inline-flex items-center gap-2 rounded-full bg-white/12 px-3 py-1 text-xs font-medium text-white/90 ring-1 ring-white/15">
-                <span className="h-1.5 w-1.5 rounded-full bg-[var(--sidebar-primary)]" />
+                <span className="h-1.5 w-1.5 rounded-full bg-sidebar-primary" />
                 {t(greetingKey())}
                 {firstName ? `, ${firstName}` : ""}
               </p>

@@ -104,7 +104,7 @@ export function RevenueAreaChart({
 
   if (data.length === 0) {
     return (
-      <div className="flex h-[260px] items-center justify-center rounded-lg border border-dashed border-border text-sm text-muted-foreground">
+      <div className="flex h-65 items-center justify-center rounded-lg border border-dashed border-border text-sm text-muted-foreground">
         {t("No records found")}
       </div>
     );
@@ -127,7 +127,7 @@ export function RevenueAreaChart({
         <div className="relative min-w-0 flex-1">
           <svg
             viewBox={`0 0 ${width} ${height}`}
-            className="h-[260px] w-full overflow-visible"
+            className="h-65 w-full overflow-visible"
             preserveAspectRatio="none"
             role="img"
             aria-label={t("Sales and order trend chart")}

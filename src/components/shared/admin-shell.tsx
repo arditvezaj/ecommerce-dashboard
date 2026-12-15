@@ -282,7 +282,7 @@ function Sidebar({ routes }: { routes: readonly AdminRoute[] }) {
     <aside
       className={cn(
         "sidebar-surface sticky top-0 hidden h-screen shrink-0 flex-col text-sidebar-foreground transition-[width] duration-200 lg:flex",
-        collapsed ? "w-[72px]" : "w-64",
+        collapsed ? "w-18" : "w-64",
       )}
     >
       <div

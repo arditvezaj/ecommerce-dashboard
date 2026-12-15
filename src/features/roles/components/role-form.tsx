@@ -69,7 +69,7 @@ export function RoleForm({
         </FormField>
       </div>
       <div className="overflow-x-auto rounded-lg border border-border/70 bg-card/70">
-        <table className="w-full min-w-[860px] text-sm">
+        <table className="w-full min-w-215 text-sm">
           <thead className="bg-muted">
             <tr>
               <th className="px-3 py-2 text-left">{t("Module")}</th>

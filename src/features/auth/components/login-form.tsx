@@ -79,7 +79,7 @@ export function LoginForm() {
     <div className="min-h-screen bg-background text-foreground">
       <div className="grid min-h-screen lg:grid-cols-[minmax(0,1fr)_minmax(440px,520px)]">
         <section className="hero-gradient relative hidden flex-col justify-between overflow-hidden p-10 text-white lg:flex xl:p-14">
-          <div className="hero-pattern pointer-events-none absolute inset-0 opacity-50 [mask-image:linear-gradient(160deg,black,transparent_70%)]" aria-hidden />
+          <div className="hero-pattern pointer-events-none absolute inset-0 opacity-50 mask-[linear-gradient(160deg,black,transparent_70%)]" aria-hidden />
           <div className="pointer-events-none absolute -bottom-32 -left-20 h-96 w-96 rounded-full bg-white/10 blur-3xl" aria-hidden />
           <div className="relative [&_p]:text-white [&_p+p]:text-white/70">
             <Brand />
