@@ -185,7 +185,7 @@ export function ImageUploader({
               />
               <button
                 type="button"
-                className="absolute right-2 top-2 flex h-8 w-8 cursor-pointer items-center justify-center rounded-md bg-white text-red-600 opacity-95 shadow-sm transition-transform hover:scale-105"
+                className="absolute right-2 top-2 flex h-8 w-8 cursor-pointer items-center justify-center rounded-md bg-card text-danger opacity-95 shadow-sm transition-transform hover:scale-105"
                 onClick={() => removeImage(index)}
                 aria-label={t("Remove image")}
               >

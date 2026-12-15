@@ -100,8 +100,8 @@ export function AuditLogsPage() {
           </PermissionGate>
         }
       />
-      <div className="space-y-4 p-4 sm:p-6">
-        <div className="grid gap-3 md:grid-cols-4">
+      <div className="space-y-6 px-4 pb-8 pt-4 sm:px-8">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           <MetricChip label="Total results" value={formatNumber(auditLogsQuery.data?.meta.totalItems ?? 0)} tone="teal" />
           <MetricChip
             label="Modules visible"
@@ -115,7 +115,7 @@ export function AuditLogsPage() {
           />
           <MetricChip label="Current page" value={formatNumber(auditLogsQuery.data?.meta.page ?? 1)} tone="sky" />
         </div>
-        <div className="surface-panel grid gap-3 rounded-lg p-4 lg:grid-cols-[minmax(220px,1fr)_220px_180px]">
+        <div className="surface-panel grid gap-3 rounded-2xl p-4 md:grid-cols-2 lg:grid-cols-[minmax(200px,1fr)_minmax(0,220px)_minmax(0,180px)] md:[&>*:first-child]:col-span-2 lg:[&>*:first-child]:col-span-1">
           <Input
             placeholder="Search actors, targets, modules..."
             value={request.search}
@@ -157,7 +157,7 @@ export function AuditLogsPage() {
           </Select>
         </div>
         {auditLogsQuery.isError ? <ErrorState error={auditLogsQuery.error} /> : null}
-        <div className="surface-panel overflow-hidden rounded-lg">
+        <div className="surface-panel overflow-hidden rounded-2xl">
           <DataTable
             items={visibleLogs}
             columns={columns}

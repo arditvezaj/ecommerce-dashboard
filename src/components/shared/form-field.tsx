@@ -21,7 +21,7 @@ export function FormField({
     <div className="space-y-1.5">
       <Label htmlFor={htmlFor}>{t(label)}</Label>
       {children}
-      {error ? <p className="text-xs text-destructive">{error}</p> : null}
+      {error ? <p className="text-xs text-destructive">{t(error)}</p> : null}
     </div>
   );
 }

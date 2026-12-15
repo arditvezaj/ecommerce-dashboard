@@ -32,21 +32,21 @@ export function ConfirmDialog({
       <div className="space-y-4">
         <div
           className={cn(
-            "flex gap-3 rounded-lg border p-4",
+            "flex gap-3 rounded-xl border p-4",
             destructive
-              ? "border-red-200 bg-red-50 text-red-950 dark:border-red-900/70 dark:bg-red-950/60 dark:text-red-100"
-              : "border-border bg-muted/55",
+              ? "border-danger/20 bg-danger-soft"
+              : "border-border bg-muted/50",
           )}
         >
           <div
             className={cn(
-              "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg",
+              "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg",
               destructive
-                ? "bg-red-100 text-red-700 dark:bg-red-900/70 dark:text-red-200"
-                : "bg-primary/10 text-primary",
+                ? "bg-card text-danger"
+                : "bg-card text-primary",
             )}
           >
-            <AlertTriangle className="h-5 w-5" />
+            <AlertTriangle className="h-4 w-4" />
           </div>
           <div className="space-y-1">
             <p className="text-sm font-semibold">{t("Confirm this action")}</p>

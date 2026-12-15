@@ -80,7 +80,7 @@ export function ProductsPage() {
         header: "Stock",
         sortable: "stockQuantity",
         cell: (product) => (
-          <span className={product.stockQuantity <= product.lowStockThreshold ? "text-amber-700" : ""}>
+          <span className={product.stockQuantity <= product.lowStockThreshold ? "text-warning" : ""}>
             {formatNumber(product.stockQuantity)}
           </span>
         ),
@@ -115,8 +115,8 @@ export function ProductsPage() {
                 type="button"
                 variant="outline"
                 size="sm"
-                title="Delete product"
-                className="border-red-200 bg-red-50 text-red-700 hover:border-red-300 hover:bg-red-100 dark:border-red-900/70 dark:bg-red-950/50 dark:text-red-200 dark:hover:bg-red-950"
+                title={t("Delete product")}
+                className="border-danger/25 text-danger hover:border-danger/40 hover:bg-danger-soft"
                 onClick={() => {
                   setSelectedIds([product.id]);
                   setDeleteOpen(true);
@@ -131,7 +131,7 @@ export function ProductsPage() {
         className: "text-right",
       },
     ],
-    [formatCurrency],
+    [formatCurrency, t],
   );
 
   const submitProduct = async (input: Parameters<typeof mutations.createProduct.mutateAsync>[0]) => {
@@ -209,8 +209,8 @@ export function ProductsPage() {
           </>
         }
       />
-      <div className="space-y-4 p-4 sm:p-6">
-        <div className="grid gap-3 md:grid-cols-4">
+      <div className="space-y-6 px-4 pb-8 pt-4 sm:px-8">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           <MetricChip label="Total results" value={formatNumber(productsQuery.data?.meta.totalItems ?? 0)} tone="teal" />
           <MetricChip
             label="Low stock visible"
@@ -224,7 +224,7 @@ export function ProductsPage() {
           />
           <MetricChip label="Selected" value={formatNumber(selectedIds.length)} tone="rose" />
         </div>
-        <div className="surface-panel grid gap-3 rounded-lg p-4 lg:grid-cols-[minmax(220px,1fr)_180px_180px_180px_auto]">
+        <div className="surface-panel grid gap-3 rounded-2xl p-4 md:grid-cols-2 xl:grid-cols-[minmax(220px,1fr)_repeat(3,minmax(0,170px))_auto]">
           <Input
             placeholder="Search products, SKUs, slugs..."
             value={request.search}
@@ -238,7 +238,7 @@ export function ProductsPage() {
           >
             {productStatuses.map((status) => (
               <option key={status} value={status}>
-                {status.replace(/-/g, " ")}
+                {t(status).replace(/-/g, " ")}
               </option>
             ))}
           </Select>
@@ -277,7 +277,7 @@ export function ProductsPage() {
           </label>
         </div>
         {selectedIds.length > 0 ? (
-          <div className="surface-panel flex flex-wrap items-center justify-between gap-2 rounded-lg p-3">
+          <div className="surface-panel flex flex-wrap items-center justify-between gap-2 rounded-2xl p-3">
             <span className="text-sm text-muted-foreground">{selectedIds.length} {t("selected")}</span>
             <div className="flex flex-wrap gap-2">
               <PermissionGate module="products" action="update">
@@ -298,7 +298,7 @@ export function ProductsPage() {
           </div>
         ) : null}
         {productsQuery.isError ? <ErrorState error={productsQuery.error} /> : null}
-        <div className="surface-panel overflow-hidden rounded-lg">
+        <div className="surface-panel overflow-hidden rounded-2xl">
           <DataTable
             items={productsQuery.data?.data ?? []}
             columns={columns}

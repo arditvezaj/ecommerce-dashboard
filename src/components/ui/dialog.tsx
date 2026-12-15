@@ -22,17 +22,17 @@ export function Dialog({ open, title, description, children, onClose, className 
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-sm" role="presentation">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[2px]" role="presentation">
       <div
         className={cn(
-          "max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-lg border border-border bg-card shadow-2xl",
+          "max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-xl border border-border bg-card shadow-xl",
           className,
         )}
         role="dialog"
         aria-modal="true"
         aria-labelledby="dialog-title"
       >
-        <div className="flex items-start justify-between gap-4 border-b border-border/80 px-5 py-4">
+        <div className="flex items-start justify-between gap-4 border-b border-border px-6 py-4">
           <div>
             <h2 id="dialog-title" className="text-lg font-semibold">
             {t(title)}
@@ -45,7 +45,7 @@ export function Dialog({ open, title, description, children, onClose, className 
             <X className="h-4 w-4" />
           </Button>
         </div>
-        <div className="p-5">{children}</div>
+        <div className="p-6">{children}</div>
       </div>
     </div>
   );

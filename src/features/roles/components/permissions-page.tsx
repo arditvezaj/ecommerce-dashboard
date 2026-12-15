@@ -123,10 +123,10 @@ export function PermissionsPage() {
         cell: (role) => (
           <div>
             <div className="flex items-center gap-2">
-              <p className="font-medium">{role.name}</p>
+              <p className="font-medium">{t(role.name)}</p>
               {role.system ? <Badge tone="info">system</Badge> : null}
             </div>
-            <p className="text-xs text-muted-foreground">{role.description}</p>
+            <p className="text-xs text-muted-foreground">{t(role.description)}</p>
           </div>
         ),
       },
@@ -160,7 +160,7 @@ export function PermissionsPage() {
                 type="button"
                 variant="outline"
                 size="sm"
-                className="border-red-200 bg-red-50 text-red-700 hover:border-red-300 hover:bg-red-100 disabled:bg-muted/50 disabled:text-muted-foreground dark:border-red-900/70 dark:bg-red-950/50 dark:text-red-200 dark:hover:bg-red-950"
+                className="border-danger/25 text-danger hover:border-danger/40 hover:bg-danger-soft"
                 disabled={role.system}
                 onClick={() => setDeleteRole(role)}
               >
@@ -172,7 +172,7 @@ export function PermissionsPage() {
         ),
       },
     ],
-    [],
+    [t],
   );
 
   const updateOverrides = (user: User, overrides: PermissionOverride[]) => {
@@ -286,7 +286,7 @@ export function PermissionsPage() {
           </PermissionGate>
         }
       />
-      <div className="space-y-6 p-4 sm:p-6">
+      <div className="space-y-6 px-4 pb-8 pt-4 sm:px-8">
         <SectionPanel
           title="Roles"
           description="Reusable permission bundles that decide which modules and actions a person can reach."

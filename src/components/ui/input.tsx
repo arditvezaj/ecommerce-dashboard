@@ -4,7 +4,7 @@ import * as React from "react";
 import { useI18n } from "@/i18n/i18n-provider";
 import { cn } from "@/lib/utils";
 
-export type InputProps = React.InputHTMLAttributes<HTMLInputElement>;
+export type InputProps = React.ComponentProps<"input">;
 
 export function Input({ className, ...props }: InputProps) {
   const { t } = useI18n();
@@ -12,7 +12,7 @@ export function Input({ className, ...props }: InputProps) {
   return (
     <input
       className={cn(
-        "h-10 w-full rounded-md border border-input bg-card/85 px-3 text-sm outline-none transition-all placeholder:text-muted-foreground hover:border-ring/40 focus:border-ring focus:bg-card focus:ring-2 focus:ring-ring/20 disabled:cursor-not-allowed disabled:opacity-60",
+        "h-10 w-full rounded-lg border border-input bg-card px-3 text-sm outline-none transition-all placeholder:text-muted-foreground hover:border-muted-foreground/40 focus:border-ring focus:ring-3 focus:ring-ring/15 disabled:cursor-not-allowed disabled:opacity-60",
         className,
       )}
       {...props}

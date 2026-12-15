@@ -133,8 +133,8 @@ export function CustomersPage() {
                 disabled={mutations.setAccountStatus.isPending}
                 className={
                   customer.accountStatus === "active"
-                    ? "border-red-200 bg-red-50 text-red-700 hover:border-red-300 hover:bg-red-100 dark:border-red-900/70 dark:bg-red-950/35 dark:text-red-200 dark:hover:bg-red-950/60"
-                    : "border-emerald-200 bg-emerald-50 text-emerald-700 hover:border-emerald-300 hover:bg-emerald-100 dark:border-emerald-900/70 dark:bg-emerald-950/35 dark:text-emerald-200 dark:hover:bg-emerald-950/60"
+                    ? "border-danger/25 text-danger hover:border-danger/40 hover:bg-danger-soft"
+                    : "border-success/25 text-success hover:border-success/40 hover:bg-success-soft"
                 }
                 onClick={() =>
                   mutations.setAccountStatus.mutate(
@@ -197,8 +197,8 @@ export function CustomersPage() {
           </PermissionGate>
         }
       />
-      <div className="space-y-4 p-4 sm:p-6">
-        <div className="surface-panel grid gap-3 rounded-lg p-4 md:grid-cols-[minmax(220px,1fr)_220px]">
+      <div className="space-y-6 px-4 pb-8 pt-4 sm:px-8">
+        <div className="surface-panel grid gap-3 rounded-2xl p-4 md:grid-cols-[minmax(220px,1fr)_220px]">
           <Input
             placeholder="Search name, email, phone..."
             value={request.search}
@@ -222,7 +222,7 @@ export function CustomersPage() {
           </Select>
         </div>
         {customersQuery.isError ? <ErrorState error={customersQuery.error} /> : null}
-        <div className="surface-panel overflow-hidden rounded-lg">
+        <div className="surface-panel overflow-hidden rounded-2xl">
           <DataTable
             items={customersQuery.data?.data ?? []}
             columns={columns}

@@ -4,18 +4,18 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  AlertTriangle,
   Bell,
   Boxes,
-  ChevronLeft,
+  ChevronRight,
   CheckCircle2,
   ClipboardList,
-  Command,
+  Contact,
   FolderTree,
   History,
   LayoutDashboard,
   LogOut,
   Menu,
+  Moon,
   Package,
   PackageSearch,
   PanelLeftClose,
@@ -23,15 +23,15 @@ import {
   Search,
   Settings,
   ShieldCheck,
-  Sparkles,
   Star,
+  Sun,
   TicketPercent,
   UserRound,
-  Contact,
   Users,
   Warehouse,
+  X,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Dropdown } from "@/components/ui/dropdown";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -48,10 +48,7 @@ import { useI18n } from "@/i18n/i18n-provider";
 import { useAuthStore } from "@/stores/auth-store";
 import { useUiStore } from "@/stores/ui-store";
 
-const routeIcons: Record<
-  string,
-  React.ComponentType<{ className?: string }>
-> = {
+const routeIcons: Record<string, React.ComponentType<{ className?: string }>> = {
   Overview: LayoutDashboard,
   Products: Package,
   Categories: FolderTree,
@@ -68,13 +65,61 @@ const routeIcons: Record<
   Settings,
 };
 
+const navGroups = ["Operations", "People", "Platform"] as const;
+
+function useSignOut(onDone?: () => void) {
+  const router = useRouter();
+  const refreshToken = useAuthStore((state) => state.refreshToken);
+  const logout = useAuthStore((state) => state.logout);
+
+  return async () => {
+    if (refreshToken) {
+      await authService.logout(refreshToken).catch(() => undefined);
+    }
+    logout();
+    onDone?.();
+    router.replace("/login");
+  };
+}
+
+function userInitials(name?: string) {
+  return (
+    name
+      ?.split(" ")
+      .map((part) => part[0])
+      .join("")
+      .slice(0, 2)
+      .toUpperCase() || "AC"
+  );
+}
+
+function UserAvatar({ className }: { className?: string }) {
+  const user = useAuthStore((state) => state.user);
+  return user?.avatarUrl ? (
+    <span className={cn("shrink-0 overflow-hidden rounded-full bg-muted", className)}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={user.avatarUrl} alt={user.name} className="h-full w-full object-cover" />
+    </span>
+  ) : (
+    <span
+      className={cn(
+        "flex shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,var(--green-2),var(--green-1))] text-xs font-semibold text-white",
+        className,
+      )}
+    >
+      {userInitials(user?.name)}
+    </span>
+  );
+}
+
 function BrandMark({ collapsed = false }: { collapsed?: boolean }) {
   const { t } = useI18n();
   const { storeName, storeLogoUrl } = useAppSettings();
   const brandName = storeName.trim() || "Ecommerce";
+
   return (
-    <Link href="/dashboard" className="flex min-w-0 items-center gap-3">
-      <span className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/15 bg-card shadow-[0_14px_28px_color-mix(in_srgb,var(--primary)_28%,transparent)]">
+    <Link href="/dashboard" className="flex min-w-0 items-center gap-2.5">
+      <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white shadow-[0_0_0_3px_color-mix(in_srgb,var(--sidebar-primary)_25%,transparent)]">
         {storeLogoUrl ? (
           // Uploaded logos can live on any host, so skip next/image's domain allow-list.
           // eslint-disable-next-line @next/next/no-img-element
@@ -84,17 +129,16 @@ function BrandMark({ collapsed = false }: { collapsed?: boolean }) {
             src="/brand/app-icon.png"
             alt={t("Ecommerce Admin")}
             fill
-            sizes="40px"
+            sizes="32px"
             className="object-cover"
             priority
           />
         )}
-        <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-card bg-emerald-400" />
       </span>
       {!collapsed ? (
         <span className="min-w-0 leading-tight">
-          <span className="block truncate text-sm font-bold uppercase">{brandName}</span>
-          <span className="block truncate text-[11px] font-medium text-muted-foreground">
+          <span className="block truncate text-sm font-semibold text-sidebar-foreground">{brandName}</span>
+          <span className="block truncate text-xs text-sidebar-muted">
             {t("Commerce operations")}
           </span>
         </span>
@@ -103,61 +147,66 @@ function BrandMark({ collapsed = false }: { collapsed?: boolean }) {
   );
 }
 
-function SidebarNav({ routes }: { routes: readonly AdminRoute[] }) {
+function SidebarNav({
+  routes,
+  collapsed = false,
+}: {
+  routes: readonly AdminRoute[];
+  collapsed?: boolean;
+}) {
   const pathname = usePathname();
   const { t } = useI18n();
-  const collapsed = useUiStore((state) => state.sidebarCollapsed);
-  const setMobileSidebarOpen = useUiStore(
-    (state) => state.setMobileSidebarOpen,
-  );
-  const groups = ["Operations", "People", "Platform"] as const;
+  const setMobileSidebarOpen = useUiStore((state) => state.setMobileSidebarOpen);
 
   return (
-    <nav className="min-h-0 flex-1 space-y-5 overflow-y-auto px-3 py-4">
-      {groups.map((group) => {
+    <nav className="min-h-0 flex-1 space-y-6 overflow-y-auto px-3 py-4">
+      {navGroups.map((group) => {
         const groupRoutes = routes.filter((route) => route.group === group);
         if (groupRoutes.length === 0) {
           return null;
         }
 
         return (
-          <div key={group} className="space-y-1.5">
-            {!collapsed ? (
-              <p className="px-2 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
+          <div key={group} className="space-y-0.5">
+            {collapsed ? (
+              <div className="mx-auto mb-2 h-px w-6 bg-sidebar-border" aria-hidden />
+            ) : (
+              <p className="mb-1.5 px-2.5 text-[11px] font-semibold uppercase tracking-wider text-sidebar-muted/80">
                 {t(group)}
               </p>
-            ) : null}
+            )}
             {groupRoutes.map((route) => {
               const Icon = routeIcons[route.label] ?? Boxes;
-              const active = pathname === route.href;
+              const active =
+                pathname === route.href || pathname.startsWith(`${route.href}/`);
               return (
                 <Link
                   key={route.href}
                   href={route.href}
                   onClick={() => setMobileSidebarOpen(false)}
-                  className={cn(
-                    "group relative flex min-h-11 cursor-pointer items-center gap-3 rounded-xl px-2.5 text-sm font-semibold transition-all duration-200",
-                    active
-                      ? "bg-primary text-primary-foreground shadow-[0_12px_28px_color-mix(in_srgb,var(--primary)_18%,transparent)] hover:bg-primary/88"
-                      : "text-muted-foreground hover:bg-muted/70 hover:text-foreground",
-                    collapsed && "justify-center",
-                  )}
+                  aria-current={active ? "page" : undefined}
                   title={collapsed ? t(route.label) : undefined}
+                  className={cn(
+                    "group relative flex h-10 items-center gap-3 rounded-lg px-2.5 text-sm transition-colors",
+                    active
+                      ? "bg-sidebar-accent font-medium text-sidebar-foreground shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--sidebar-primary)_18%,transparent)]"
+                      : "text-sidebar-muted hover:bg-sidebar-accent/60 hover:text-sidebar-foreground",
+                    collapsed && "justify-center px-0",
+                  )}
                 >
-                  <span
-                    className={cn(
-                      "flex h-8 w-8 shrink-0 items-center justify-center rounded-md transition-colors",
-                      active
-                        ? "bg-white/16 text-primary-foreground group-hover:bg-white/20 group-hover:text-primary-foreground"
-                        : "bg-card/65 text-muted-foreground group-hover:text-primary",
-                    )}
-                  >
-                    <Icon className="h-4 w-4" />
-                  </span>
-                  {!collapsed ? <span>{t(route.label)}</span> : null}
                   {active && !collapsed ? (
-                    <span className="ml-auto h-2 w-2 rounded-full bg-primary-foreground/80" />
+                    <span
+                      className="absolute -left-3 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-sidebar-primary"
+                      aria-hidden
+                    />
                   ) : null}
+                  <Icon
+                    className={cn(
+                      "h-4 w-4 shrink-0",
+                      active ? "text-sidebar-primary" : "text-sidebar-muted group-hover:text-sidebar-foreground",
+                    )}
+                  />
+                  {!collapsed ? <span className="truncate">{t(route.label)}</span> : null}
                 </Link>
               );
             })}
@@ -168,144 +217,103 @@ function SidebarNav({ routes }: { routes: readonly AdminRoute[] }) {
   );
 }
 
+function SidebarFooter({ collapsed = false, onSignedOut }: { collapsed?: boolean; onSignedOut?: () => void }) {
+  const { t } = useI18n();
+  const user = useAuthStore((state) => state.user);
+  const signOut = useSignOut(onSignedOut);
+
+  if (collapsed) {
+    return (
+      <div className="flex flex-col items-center gap-2 border-t border-sidebar-border p-3">
+        <Link href="/profile" title={user?.name ?? t("Account")}>
+          <UserAvatar className="h-8 w-8" />
+        </Link>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          title={t("Sign out")}
+          aria-label={t("Sign out")}
+          onClick={signOut}
+          className="h-8 w-8 text-sidebar-muted hover:bg-white/10 hover:text-[#ffb4a9]"
+        >
+          <LogOut className="h-4 w-4" />
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="border-t border-sidebar-border p-3">
+      <div className="flex items-center gap-2.5 rounded-xl bg-sidebar-accent/60 px-2 py-2">
+        <Link href="/profile" className="flex min-w-0 flex-1 items-center gap-2.5">
+          <UserAvatar className="h-8 w-8" />
+          <span className="min-w-0 leading-tight">
+            <span className="block truncate text-sm font-medium text-sidebar-foreground">
+              {user?.name ?? t("Account")}
+            </span>
+            <span className="block truncate text-xs text-sidebar-muted">
+              {user?.roleName ? t(user.roleName) : t("Signed in")}
+            </span>
+          </span>
+        </Link>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          title={t("Sign out")}
+          aria-label={t("Sign out")}
+          onClick={signOut}
+          className="h-8 w-8 text-sidebar-muted hover:bg-white/10 hover:text-[#ffb4a9]"
+        >
+          <LogOut className="h-4 w-4" />
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 function Sidebar({ routes }: { routes: readonly AdminRoute[] }) {
-  const router = useRouter();
   const { t } = useI18n();
   const collapsed = useUiStore((state) => state.sidebarCollapsed);
   const setCollapsed = useUiStore((state) => state.setSidebarCollapsed);
-  const user = useAuthStore((state) => state.user);
-  const refreshToken = useAuthStore((state) => state.refreshToken);
-  const logout = useAuthStore((state) => state.logout);
-
-  const signOut = async () => {
-    if (refreshToken) {
-      await authService.logout(refreshToken).catch(() => undefined);
-    }
-
-    logout();
-    router.replace("/login");
-  };
 
   return (
     <aside
       className={cn(
-        "sticky top-0 hidden h-screen shrink-0 p-3 transition-[width] duration-300 lg:flex",
-        collapsed ? "w-24" : "w-72",
+        "sidebar-surface sticky top-0 hidden h-screen shrink-0 flex-col text-sidebar-foreground transition-[width] duration-200 lg:flex",
+        collapsed ? "w-[72px]" : "w-64",
       )}
     >
-      <div className="relative w-full">
+      <div
+        className={cn(
+          "flex h-16 items-center border-b border-sidebar-border px-4",
+          collapsed ? "justify-center px-0" : "justify-between gap-2",
+        )}
+      >
+        {!collapsed ? <BrandMark /> : null}
         <Button
           type="button"
-          variant="outline"
+          variant="ghost"
           size="icon"
           onClick={() => setCollapsed(!collapsed)}
           aria-label={collapsed ? t("Expand sidebar") : t("Collapse sidebar")}
-          className="absolute -right-3 top-5 z-10 h-9 w-9 rounded-full bg-card shadow-lg"
+          title={collapsed ? t("Expand sidebar") : t("Collapse sidebar")}
+          className="h-8 w-8 text-sidebar-muted hover:bg-sidebar-accent hover:text-sidebar-foreground"
         >
-          {collapsed ? (
-            <PanelLeftOpen className="h-4 w-4" />
-          ) : (
-            <PanelLeftClose className="h-4 w-4" />
-          )}
+          {collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
         </Button>
-        <div className="surface-panel flex h-full min-h-0 w-full flex-col overflow-hidden rounded-xl bg-surface-strong/92">
-          <div className="border-b border-border/70 p-3">
-            <div className="flex items-center justify-between gap-2">
-              <BrandMark collapsed={collapsed} />
-            </div>
-            {!collapsed ? (
-              <div className="mt-4 rounded-lg border border-border/70 bg-muted/35 p-3">
-                <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-                  <Sparkles className="h-3.5 w-3.5 text-primary" />
-                  {t("REST API connected")}
-                </div>
-                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
-                  <div className="h-full w-3/4 rounded-full bg-primary" />
-                </div>
-              </div>
-            ) : null}
-          </div>
-          <SidebarNav routes={routes} />
-          <div className="border-t border-border/70 p-3">
-            {!collapsed ? (
-              <div className="rounded-lg bg-muted/35 p-3">
-                <div className="mb-3 flex items-center gap-2">
-                  {user?.avatarUrl ? (
-                    <span className="h-9 w-9 shrink-0 overflow-hidden rounded-lg border border-border bg-card">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={user.avatarUrl}
-                        alt={user.name}
-                        className="h-full w-full object-cover"
-                      />
-                    </span>
-                  ) : (
-                    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-xs font-bold text-primary-foreground">
-                      {user?.name
-                        ?.split(" ")
-                        .map((part) => part[0])
-                        .join("")
-                        .slice(0, 2) ?? "AC"}
-                    </span>
-                  )}
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold">
-                      {user?.name ?? t("Account")}
-                    </p>
-                    <p className="truncate text-xs text-muted-foreground">
-                      {user?.roleName ?? t("Signed in")}
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={signOut}
-                  className="group flex w-full cursor-pointer items-center justify-between rounded-xl border border-red-200 bg-red-50/80 px-3 py-2 text-left text-sm font-semibold text-red-700 transition-all hover:-translate-y-0.5 hover:bg-red-100 hover:shadow-sm dark:border-red-900/70 dark:bg-red-950/35 dark:text-red-200 dark:hover:bg-red-950/60 shadow-md shadow-red-200/50 dark:shadow-none"
-                >
-                  <span className="flex items-center gap-3">
-                    <span className="flex h-7.5 w-7.5 items-center justify-center rounded-md bg-white text-red-600 shadow-sm transition-colors group-hover:bg-red-600 group-hover:text-white dark:bg-red-950 dark:text-red-200">
-                      <LogOut className="h-4 w-4" />
-                    </span>
-                    {t("Sign out")}
-                  </span>
-                </button>
-              </div>
-            ) : (
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                title={t("Sign out")}
-                onClick={signOut}
-                className="border-red-200 bg-red-50 text-red-700 hover:bg-red-100 dark:border-red-900/70 dark:bg-red-950/35 dark:text-red-200"
-              >
-                <LogOut className="h-4 w-4" />
-              </Button>
-            )}
-          </div>
-        </div>
       </div>
+      <SidebarNav routes={routes} collapsed={collapsed} />
+      <SidebarFooter collapsed={collapsed} />
     </aside>
   );
 }
 
 function MobileSidebar({ routes }: { routes: readonly AdminRoute[] }) {
-  const router = useRouter();
   const { t } = useI18n();
   const open = useUiStore((state) => state.mobileSidebarOpen);
   const setOpen = useUiStore((state) => state.setMobileSidebarOpen);
-  const refreshToken = useAuthStore((state) => state.refreshToken);
-  const logout = useAuthStore((state) => state.logout);
-
-  const signOut = async () => {
-    if (refreshToken) {
-      await authService.logout(refreshToken).catch(() => undefined);
-    }
-
-    logout();
-    setOpen(false);
-    router.replace("/login");
-  };
 
   if (!open) {
     return null;
@@ -313,36 +321,29 @@ function MobileSidebar({ routes }: { routes: readonly AdminRoute[] }) {
 
   return (
     <div
-      className="fixed inset-0 z-40 bg-slate-950/55 p-3 backdrop-blur-sm lg:hidden"
+      className="fixed inset-0 z-40 bg-black/40 backdrop-blur-[2px] lg:hidden"
       role="presentation"
+      onClick={() => setOpen(false)}
     >
-      <aside className="surface-panel h-full w-80 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-xl bg-card">
-        <div className="flex h-16 items-center justify-between border-b border-border/80 px-4">
+      <aside
+        className="sidebar-surface flex h-full w-72 max-w-[85vw] flex-col text-sidebar-foreground shadow-xl"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className="flex h-16 items-center justify-between border-b border-sidebar-border px-4">
           <BrandMark />
           <Button
             type="button"
             variant="ghost"
             size="icon"
+            className="h-8 w-8 text-sidebar-muted hover:bg-sidebar-accent hover:text-sidebar-foreground"
+            aria-label={t("Close")}
             onClick={() => setOpen(false)}
           >
-            <ChevronLeft className="h-4 w-4" />
+            <X className="h-4 w-4" />
           </Button>
         </div>
         <SidebarNav routes={routes} />
-        <div className="border-t border-border/70 p-3">
-          <button
-            type="button"
-            onClick={signOut}
-            className="group flex w-full cursor-pointer items-center justify-between rounded-lg border border-red-200 bg-red-50/80 px-3 py-2.5 text-left text-sm font-semibold text-red-700 transition-all hover:-translate-y-0.5 hover:bg-red-100 hover:shadow-sm dark:border-red-900/70 dark:bg-red-950/35 dark:text-red-200 dark:hover:bg-red-950/60"
-          >
-            <span className="flex items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-md bg-white text-red-600 shadow-sm transition-colors group-hover:bg-red-600 group-hover:text-white dark:bg-red-950 dark:text-red-200">
-                <LogOut className="h-4 w-4" />
-              </span>
-              {t("Sign out")}
-            </span>
-          </button>
-        </div>
+        <SidebarFooter onSignedOut={() => setOpen(false)} />
       </aside>
     </div>
   );
@@ -354,59 +355,76 @@ function Breadcrumbs() {
   const current = ADMIN_ROUTES.find((route) => route.href === pathname);
 
   return (
-    <div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
-      <span className="flex h-7 w-7 items-center justify-center rounded-md bg-muted">
-        <Command className="h-3.5 w-3.5 text-primary" />
-      </span>
-      <Link href="/dashboard" className="hover:text-foreground">
+    <nav aria-label={t("Breadcrumb")} className="flex min-w-0 items-center gap-1.5 text-sm">
+      <Link
+        href="/dashboard"
+        className="truncate text-muted-foreground transition-colors hover:text-foreground"
+      >
         {t("Dashboard")}
       </Link>
       {current && current.href !== "/dashboard" ? (
         <>
-          <span className="mx-2 text-border">/</span>
-          <span className="text-foreground">{t(current.label)}</span>
+          <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground/60" />
+          <span className="truncate font-medium text-foreground">{t(current.label)}</span>
         </>
       ) : null}
-    </div>
+    </nav>
   );
 }
 
 function GlobalSearch({ routes }: { routes: readonly AdminRoute[] }) {
   const [query, setQuery] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
   const { t } = useI18n();
   const results = routes.filter((route) =>
     t(route.label).toLowerCase().includes(query.toLowerCase()),
   );
 
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        inputRef.current?.focus();
+      }
+      if (event.key === "Escape" && document.activeElement === inputRef.current) {
+        setQuery("");
+        inputRef.current?.blur();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
   return (
-    <div className="relative w-full max-w-xl">
-      <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+    <div className="relative w-full sm:w-72">
+      <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
       <Input
+        ref={inputRef}
         value={query}
         onChange={(event) => setQuery(event.target.value)}
         placeholder={t("Search modules...")}
-        className="h-11 border-border/80 bg-card/90 pl-10 pr-16 shadow-sm"
+        className="h-9 border-border bg-muted/50 pl-9 pr-14 hover:bg-muted/70 focus:bg-card"
       />
-      <span className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-md border border-border bg-muted/60 px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground sm:block">
+      <kbd className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded border border-border bg-card px-1.5 py-0.5 font-sans text-[10px] font-medium text-muted-foreground sm:block">
         Ctrl K
-      </span>
+      </kbd>
       {query ? (
-        <div className="surface-panel absolute left-0 right-0 top-12 z-30 rounded-lg bg-popover p-1.5 shadow-xl">
+        <div className="absolute left-0 right-0 top-11 z-30 rounded-xl border border-border bg-popover p-1.5 shadow-lg">
           {results.length > 0 ? (
-            results.map((route) => (
-              <Link
-                key={route.href}
-                href={route.href}
-                className="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-semibold hover:bg-muted/75"
-                onClick={() => setQuery("")}
-              >
-                {(() => {
-                  const Icon = routeIcons[route.label] ?? Boxes;
-                  return <Icon className="h-4 w-4 text-primary" />;
-                })()}
-                {t(route.label)}
-              </Link>
-            ))
+            results.map((route) => {
+              const Icon = routeIcons[route.label] ?? Boxes;
+              return (
+                <Link
+                  key={route.href}
+                  href={route.href}
+                  className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm hover:bg-muted"
+                  onClick={() => setQuery("")}
+                >
+                  <Icon className="h-4 w-4 text-muted-foreground" />
+                  {t(route.label)}
+                </Link>
+              );
+            })
           ) : (
             <p className="px-3 py-2 text-sm text-muted-foreground">
               {t("No matching modules")}
@@ -418,138 +436,163 @@ function GlobalSearch({ routes }: { routes: readonly AdminRoute[] }) {
   );
 }
 
-function TopBar({ routes }: { routes: readonly AdminRoute[] }) {
-  const user = useAuthStore((state) => state.user);
+function ThemeToggle() {
   const { t } = useI18n();
-  const setMobileSidebarOpen = useUiStore(
-    (state) => state.setMobileSidebarOpen,
-  );
-  const overviewQuery = useSettingsOverview();
-  const pendingReviews =
-    overviewQuery.data?.reviews.filter((review) => review.status === "pending").length ?? 0;
-  const unreadNotifications = overviewQuery.data
-    ? overviewQuery.data.notifications.filter((notification) => !notification.read).length + pendingReviews
-    : 0;
+  const theme = useUiStore((state) => state.theme);
+  const setTheme = useUiStore((state) => state.setTheme);
+  const [isDark, setIsDark] = useState(false);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const update = () => setIsDark(root.classList.contains("dark"));
+    update();
+    const observer = new MutationObserver(update);
+    observer.observe(root, { attributes: true, attributeFilter: ["class"] });
+    return () => observer.disconnect();
+  }, [theme]);
+
+  const label = isDark ? t("Switch to light mode") : t("Switch to dark mode");
 
   return (
-    <header className="top-0 z-20 px-3 pt-3 sm:px-5">
-      <div className="surface-panel flex min-h-18 flex-col gap-3 rounded-xl bg-surface/90 px-3 py-3 backdrop-blur-xl sm:px-4 xl:flex-row xl:items-center xl:justify-between">
-        <div className="flex min-w-0 items-center gap-3">
-          <Button
-            type="button"
-            variant="outline"
-            size="icon"
-            className="lg:hidden"
-            onClick={() => setMobileSidebarOpen(true)}
-            aria-label={t("Open navigation")}
-          >
-            <Menu className="h-4 w-4" />
-          </Button>
-          <div className="min-w-0">
-            <Breadcrumbs />
-            {user ? (
-              <p className="mt-1 truncate text-xs text-muted-foreground">
-                {user.name} / {user.roleName}
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon"
+      aria-label={label}
+      title={label}
+      onClick={() => setTheme(isDark ? "light" : "dark")}
+      className="h-9 w-9 text-muted-foreground hover:text-foreground"
+    >
+      {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+    </Button>
+  );
+}
+
+function NotificationsMenu({ routes }: { routes: readonly AdminRoute[] }) {
+  const { t } = useI18n();
+  // Open the page of the notification's module when the user can access it.
+  const hrefForModule = (module: string) =>
+    (module !== "dashboard" && routes.find((route) => route.module === module)?.href) ||
+    "/notifications";
+  const reviewsHref = routes.some((route) => route.href === "/reviews") ? "/reviews" : "/notifications";
+  const overviewQuery = useSettingsOverview();
+  const pendingReviews =
+    overviewQuery.data?.reviews.filter((review) => review.status === "pending") ?? [];
+  const unread =
+    overviewQuery.data?.notifications.filter((notification) => !notification.read) ?? [];
+  const count = overviewQuery.data ? unread.length + pendingReviews.length : 0;
+
+  return (
+    <Dropdown
+      iconTrigger
+      ariaLabel={t("Notifications")}
+      label={
+        <span className="relative flex">
+          <Bell className="h-4 w-4" />
+          {count > 0 ? (
+            <span className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-warning ring-2 ring-background" />
+          ) : null}
+        </span>
+      }
+    >
+      {overviewQuery.isLoading ? (
+        <div className="w-80 p-3">
+          <Skeleton className="h-12 w-full" />
+        </div>
+      ) : (
+        <div className="w-80">
+          <div className="flex items-center justify-between gap-3 px-3 pb-2 pt-2">
+            <p className="text-sm font-semibold">{t("Notifications")}</p>
+            <span className="text-xs text-muted-foreground">
+              {count} {t("items need attention")}
+            </span>
+          </div>
+          <div className="grid gap-0.5">
+            {unread.slice(0, 3).map((notification) => (
+              <Link
+                key={notification.id}
+                href={hrefForModule(notification.module)}
+                className="grid grid-cols-[auto_1fr] gap-3 rounded-lg p-2.5 transition-colors hover:bg-muted"
+              >
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+                  {notification.module === "inventory" ? (
+                    <PackageSearch className="h-4 w-4" />
+                  ) : (
+                    <Bell className="h-4 w-4" />
+                  )}
+                </span>
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium">{t(notification.title)}</p>
+                  <p className="line-clamp-2 text-xs text-muted-foreground">
+                    {t(notification.message)}
+                  </p>
+                </div>
+              </Link>
+            ))}
+            {pendingReviews.map((review) => (
+              <Link
+                key={review.id}
+                href={reviewsHref}
+                className="grid grid-cols-[auto_1fr_auto] items-center gap-3 rounded-lg p-2.5 transition-colors hover:bg-muted"
+              >
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+                  <Star className="h-4 w-4" />
+                </span>
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium">{t("Review pending")}</p>
+                  <p className="truncate text-xs text-muted-foreground">{review.productName}</p>
+                </div>
+                <Badge tone="warning">{t("New")}</Badge>
+              </Link>
+            ))}
+            {count === 0 ? (
+              <p className="px-3 py-6 text-center text-sm text-muted-foreground">
+                {t("No records found")}
               </p>
             ) : null}
           </div>
+          <div className="mt-1 border-t border-border px-3 py-2 text-xs text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5">
+              <CheckCircle2 className="h-3.5 w-3.5 text-success" />
+              {t("Audit log sync is healthy")}
+            </span>
+          </div>
         </div>
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
+      )}
+    </Dropdown>
+  );
+}
+
+function TopBar({ routes }: { routes: readonly AdminRoute[] }) {
+  const { t } = useI18n();
+  const setMobileSidebarOpen = useUiStore((state) => state.setMobileSidebarOpen);
+
+  return (
+    <header className="sticky top-0 z-30 border-b border-border bg-background/85 backdrop-blur-md">
+      <div className="flex h-16 items-center gap-3 px-4 sm:px-8">
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="h-9 w-9 lg:hidden"
+          onClick={() => setMobileSidebarOpen(true)}
+          aria-label={t("Open navigation")}
+        >
+          <Menu className="h-4 w-4" />
+        </Button>
+        <div className="min-w-0 flex-1">
+          <Breadcrumbs />
+        </div>
+        <div className="hidden sm:block">
           <GlobalSearch routes={routes} />
-          <Dropdown
-            label={
-              <span className="relative flex h-9 w-9 items-center justify-center rounded-lg text-foreground">
-                <Bell className="h-4 w-4" />
-                <span
-                  className={`absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-card px-1 text-[10px] font-bold ${
-                    unreadNotifications > 0
-                      ? "bg-amber-400 text-amber-950"
-                      : "bg-muted text-muted-foreground"
-                  }`}
-                >
-                  {unreadNotifications}
-                </span>
-              </span>
-            }
-          >
-            {overviewQuery.isLoading ? (
-              <div className="p-3">
-                <Skeleton className="h-12 w-full" />
-              </div>
-            ) : (
-              <div className="w-80 p-1">
-                <div className="mb-2 rounded-lg bg-muted/45 p-3">
-                  <div className="flex items-center justify-between gap-3">
-                    <div>
-                      <p className="text-sm font-semibold">
-                        {t("Notifications")}
-                      </p>
-                      <p className="mt-0.5 text-xs text-muted-foreground">
-                        {unreadNotifications} {t("items need attention")}
-                      </p>
-                    </div>
-                    <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-200">
-                      <Bell className="h-5 w-5" />
-                    </span>
-                  </div>
-                </div>
-                <div className="grid gap-1.5">
-                  {overviewQuery.data?.notifications
-                    .filter((notification) => !notification.read)
-                    .slice(0, 3)
-                    .map((notification) => (
-                      <Link
-                        key={notification.id}
-                        href="/notifications"
-                        className="grid cursor-pointer grid-cols-[auto_1fr_auto] gap-3 rounded-lg p-2.5 transition-colors hover:bg-muted/65"
-                      >
-                        <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-200">
-                          {notification.module === "inventory" ? (
-                            <PackageSearch className="h-4 w-4" />
-                          ) : (
-                            <Bell className="h-4 w-4" />
-                          )}
-                        </span>
-                        <div>
-                          <p className="text-sm font-semibold">{t(notification.title)}</p>
-                          <p className="text-xs text-muted-foreground">{t(notification.message)}</p>
-                        </div>
-                        <AlertTriangle className="mt-2 h-4 w-4 text-amber-500" />
-                      </Link>
-                    ))}
-                  {overviewQuery.data?.reviews
-                    .filter((review) => review.status === "pending")
-                    .map((review) => (
-                      <Link
-                        key={review.id}
-                        href="/reviews"
-                        className="grid cursor-pointer grid-cols-[auto_1fr_auto] gap-3 rounded-lg p-2.5 transition-colors hover:bg-muted/65"
-                      >
-                        <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-200">
-                          <Star className="h-4 w-4" />
-                        </span>
-                        <div>
-                          <p className="text-sm font-semibold">
-                            {t("Review pending")}
-                          </p>
-                          <p className="text-xs text-muted-foreground">
-                            {review.productName}
-                          </p>
-                        </div>
-                        <Badge tone="warning">{t("New")}</Badge>
-                      </Link>
-                    ))}
-                </div>
-                <div className="mt-2 rounded-lg border border-border/70 bg-card/70 p-2 text-xs text-muted-foreground">
-                  <span className="inline-flex items-center gap-1.5">
-                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
-                    {t("Audit log sync is healthy")}
-                  </span>
-                </div>
-              </div>
-            )}
-          </Dropdown>
         </div>
+        <div className="flex items-center gap-0.5">
+          <ThemeToggle />
+          <NotificationsMenu routes={routes} />
+        </div>
+      </div>
+      <div className="px-4 pb-3 sm:hidden">
+        <GlobalSearch routes={routes} />
       </div>
     </header>
   );
@@ -559,9 +602,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const permissions = useCurrentPermissions();
   const routes = useMemo(
     () =>
-      ADMIN_ROUTES.filter((route) =>
-        canAccess(permissions, route.module, route.action),
-      ),
+      ADMIN_ROUTES.filter((route) => canAccess(permissions, route.module, route.action)),
     [permissions],
   );
 
@@ -572,7 +613,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         <MobileSidebar routes={routes} />
         <div className="min-w-0 flex-1">
           <TopBar routes={routes} />
-          <main className="min-h-[calc(100vh-4rem)]">{children}</main>
+          <main className="min-h-[calc(100vh-4rem)] pb-10">{children}</main>
         </div>
       </div>
     </div>

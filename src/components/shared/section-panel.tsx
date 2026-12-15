@@ -4,28 +4,21 @@ import type { LucideIcon } from "lucide-react";
 import { useI18n } from "@/i18n/i18n-provider";
 import { cn } from "@/lib/utils";
 
+/*
+ * Tone names are kept for API compatibility; each maps to a shade of the
+ * green palette (forest, emerald, teal, sage). "amber" stays warm because
+ * it marks things that need attention.
+ */
 const toneStyles = {
-  teal: {
-    color: "var(--chart-1)",
-    background: "color-mix(in srgb, var(--chart-1) 12%, transparent)",
-  },
-  indigo: {
-    color: "var(--chart-2)",
-    background: "color-mix(in srgb, var(--chart-2) 12%, transparent)",
-  },
-  amber: {
-    color: "var(--chart-3)",
-    background: "color-mix(in srgb, var(--chart-3) 14%, transparent)",
-  },
-  rose: {
-    color: "var(--chart-4)",
-    background: "color-mix(in srgb, var(--chart-4) 12%, transparent)",
-  },
-  sky: {
-    color: "var(--chart-5)",
-    background: "color-mix(in srgb, var(--chart-5) 12%, transparent)",
-  },
-};
+  teal: { color: "var(--green-1)" },
+  indigo: { color: "var(--green-4)" },
+  sky: { color: "var(--green-2)" },
+  amber: { color: "var(--warning)" },
+  rose: { color: "var(--green-5)" },
+} as const;
+
+const tint = (color: string, amount: number) =>
+  `color-mix(in srgb, ${color} ${amount}%, transparent)`;
 
 export type SectionTone = keyof typeof toneStyles;
 
@@ -50,26 +43,26 @@ export function SectionPanel({
   const style = toneStyles[tone];
 
   return (
-    <section className={cn("surface-panel overflow-hidden rounded-lg", className)}>
+    <section className={cn("surface-panel overflow-hidden rounded-2xl", className)}>
       <div
-        className="grid gap-3 border-b border-border/70 p-4 sm:grid-cols-[1fr_auto] sm:items-center"
-        style={{
-          background: `linear-gradient(90deg, ${style.background}, transparent 72%)`,
-        }}
+        className="grid gap-3 border-b border-border px-5 py-4 sm:grid-cols-[1fr_auto] sm:items-center"
+        style={{ background: `linear-gradient(90deg, ${tint(style.color, 7)}, transparent 65%)` }}
       >
-        <div className="flex min-w-0 items-start gap-3">
+        <div className="flex min-w-0 items-center gap-3">
           {Icon ? (
             <span
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg shadow-sm"
-              style={{ backgroundColor: style.background, color: style.color }}
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg"
+              style={{ backgroundColor: tint(style.color, 14), color: style.color }}
             >
-              <Icon className="h-5 w-5" />
+              <Icon className="h-4 w-4" />
             </span>
           ) : null}
           <div className="min-w-0">
-            <h2 className="font-semibold">{t(title)}</h2>
+            <h2 className="text-[15px] font-semibold leading-tight">{t(title)}</h2>
             {description ? (
-              <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{t(description)}</p>
+              <p className="mt-0.5 max-w-2xl text-sm text-muted-foreground">
+                {t(description)}
+              </p>
             ) : null}
           </div>
         </div>
@@ -98,19 +91,21 @@ export function VisualRow({
   const style = toneStyles[tone];
 
   return (
-    <div className="grid gap-3 rounded-lg bg-muted/35 p-3 transition-colors hover:bg-muted/55 md:grid-cols-[1fr_auto] md:items-center">
+    <div className="grid gap-3 rounded-lg border border-border px-3.5 py-3 transition-colors hover:bg-muted/40 md:grid-cols-[1fr_auto] md:items-center">
       <div className="flex min-w-0 items-start gap-3">
         {Icon ? (
           <span
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg"
-            style={{ backgroundColor: style.background, color: style.color }}
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
+            style={{ backgroundColor: tint(style.color, 13), color: style.color }}
           >
             <Icon className="h-4 w-4" />
           </span>
         ) : null}
         <div className="min-w-0">
-          <p className="truncate font-medium">{title}</p>
-          {description ? <p className="mt-1 text-sm text-muted-foreground">{description}</p> : null}
+          <p className="truncate text-sm font-medium">{title}</p>
+          {description ? (
+            <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>
+          ) : null}
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-2 md:justify-end">
@@ -135,13 +130,19 @@ export function MetricChip({
 
   return (
     <div
-      className="rounded-lg p-3"
-      style={{
-        background: `linear-gradient(135deg, ${style.background}, color-mix(in srgb, var(--card) 82%, transparent))`,
-      }}
+      className="relative overflow-hidden rounded-xl border border-border bg-card px-4 py-3"
+      style={{ background: `linear-gradient(135deg, ${tint(style.color, 9)}, var(--card) 70%)` }}
     >
-      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t(label)}</p>
-      <p className="mt-1 text-xl font-semibold" style={{ color: style.color }}>
+      <span
+        className="absolute inset-y-3 left-0 w-1 rounded-r-full"
+        style={{ backgroundColor: style.color }}
+        aria-hidden
+      />
+      <p className="text-xs font-medium text-muted-foreground">{t(label)}</p>
+      <p
+        className="mt-1 truncate text-lg font-semibold tracking-tight tabular-nums"
+        style={{ color: style.color }}
+      >
         {value}
       </p>
     </div>

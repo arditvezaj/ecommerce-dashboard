@@ -30,13 +30,13 @@ const activeStates: Array<DealListRequest["active"]> = ["all", "active", "inacti
 const formatDealValue = (deal: Coupon, currency: AppSettings["defaultCurrency"]) =>
   deal.type === "percentage" ? `${deal.value}%` : formatCurrency(deal.value, currency);
 
-const formatDealWindow = (deal: Coupon) => {
+const formatDealWindow = (deal: Coupon, t: (key: string) => string) => {
   if (!deal.startsAt && !deal.endsAt) {
-    return "Always on";
+    return t("Always on");
   }
 
-  return `${deal.startsAt ? formatDate(deal.startsAt) : "Now"} - ${
-    deal.endsAt ? formatDate(deal.endsAt) : "No end"
+  return `${deal.startsAt ? formatDate(deal.startsAt) : t("Now")} - ${
+    deal.endsAt ? formatDate(deal.endsAt) : t("No end")
   }`;
 };
 
@@ -90,12 +90,12 @@ export function DealsPage() {
         id: "usage",
         header: "Usage",
         sortable: "usageCount",
-        cell: (deal) => `${formatNumber(deal.usageCount)} / ${deal.usageLimit ?? "unlimited"}`,
+        cell: (deal) => `${formatNumber(deal.usageCount)} / ${deal.usageLimit ?? t("unlimited")}`,
       },
       {
         id: "window",
         header: "Window",
-        cell: (deal) => <span className="text-sm text-muted-foreground">{formatDealWindow(deal)}</span>,
+        cell: (deal) => <span className="text-sm text-muted-foreground">{formatDealWindow(deal, t)}</span>,
       },
       {
         id: "actions",
@@ -141,7 +141,7 @@ export function DealsPage() {
                 type="button"
                 variant="outline"
                 size="sm"
-                className="border-red-200 bg-red-50 text-red-700 hover:border-red-300 hover:bg-red-100 dark:border-red-900/70 dark:bg-red-950/50 dark:text-red-200 dark:hover:bg-red-950"
+                className="border-danger/25 text-danger hover:border-danger/40 hover:bg-danger-soft"
                 onClick={() => {
                   setSelectedIds([deal.id]);
                   setDeleteOpen(true);
@@ -156,7 +156,7 @@ export function DealsPage() {
         className: "text-right",
       },
     ],
-    [defaultCurrency, mutations.bulkSetDealActive, pushToast],
+    [defaultCurrency, mutations.bulkSetDealActive, pushToast, t],
   );
 
   const submitDeal = async (input: Parameters<typeof mutations.createDeal.mutateAsync>[0]) => {
@@ -239,14 +239,14 @@ export function DealsPage() {
           </>
         }
       />
-      <div className="space-y-4 p-4 sm:p-6">
-        <div className="grid gap-3 md:grid-cols-4">
+      <div className="space-y-6 px-4 pb-8 pt-4 sm:px-8">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           <MetricChip label="Total results" value={formatNumber(dealsQuery.data?.meta.totalItems ?? 0)} tone="teal" />
           <MetricChip label="Active visible" value={formatNumber(activeVisible)} tone="sky" />
           <MetricChip label="Visible usage" value={formatNumber(usageVisible)} tone="amber" />
           <MetricChip label="Selected" value={formatNumber(selectedIds.length)} tone="rose" />
         </div>
-        <div className="surface-panel grid gap-3 rounded-lg p-4 lg:grid-cols-[minmax(220px,1fr)_180px_180px]">
+        <div className="surface-panel grid gap-3 rounded-2xl p-4 md:grid-cols-2 lg:grid-cols-[minmax(200px,1fr)_minmax(0,180px)_minmax(0,180px)] md:[&>*:first-child]:col-span-2 lg:[&>*:first-child]:col-span-1">
           <Input
             placeholder="Search deals, codes, descriptions..."
             value={request.search}
@@ -286,7 +286,7 @@ export function DealsPage() {
           </Select>
         </div>
         {selectedIds.length > 0 ? (
-          <div className="surface-panel flex flex-wrap items-center justify-between gap-2 rounded-lg p-3">
+          <div className="surface-panel flex flex-wrap items-center justify-between gap-2 rounded-2xl p-3">
             <span className="text-sm text-muted-foreground">
               {selectedIds.length} {t("selected")}
             </span>
@@ -311,7 +311,7 @@ export function DealsPage() {
           </div>
         ) : null}
         {dealsQuery.isError ? <ErrorState error={dealsQuery.error} /> : null}
-        <div className="surface-panel overflow-hidden rounded-lg">
+        <div className="surface-panel overflow-hidden rounded-2xl">
           <DataTable
             items={visibleDeals}
             columns={columns}

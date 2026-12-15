@@ -74,7 +74,7 @@ export function ProfilePage() {
         title="Profile"
         description="Manage your account identity and, for managers and administrators, the public store profile."
       />
-      <div className="space-y-6 p-4 sm:p-6">
+      <div className="space-y-6 px-4 pb-8 pt-4 sm:px-8">
         <SectionPanel title="Your account" description="Signed-in account details and role context." icon={UserRound} tone="teal">
           <div className="grid gap-5 p-4 lg:grid-cols-[280px_1fr]">
             <div className="rounded-lg border border-border/70 bg-muted/35 p-4">
@@ -92,7 +92,7 @@ export function ProfilePage() {
                   </span>
                 )}
                 <p className="mt-3 font-semibold">{user?.name}</p>
-                <p className="mt-1 text-sm text-muted-foreground">{user?.roleName}</p>
+                <p className="mt-1 text-sm text-muted-foreground">{user?.roleName ? t(user.roleName) : null}</p>
                 <span className="mt-3 inline-flex items-center gap-2 rounded-md border border-border bg-card px-2 py-1 text-xs text-muted-foreground">
                   <Mail className="h-3.5 w-3.5" />
                   {user?.email}

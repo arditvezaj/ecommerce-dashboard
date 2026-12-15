@@ -16,24 +16,9 @@ const toneIcon = {
 };
 
 const toneStyle = {
-  success: {
-    rail: "bg-emerald-500",
-    icon: "bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-950/70 dark:text-emerald-300 dark:ring-emerald-800",
-    glow: "before:bg-emerald-400/16",
-    progress: "bg-emerald-500",
-  },
-  error: {
-    rail: "bg-red-500",
-    icon: "bg-red-50 text-red-700 ring-red-200 dark:bg-red-950/70 dark:text-red-300 dark:ring-red-800",
-    glow: "before:bg-red-400/16",
-    progress: "bg-red-500",
-  },
-  info: {
-    rail: "bg-sky-500",
-    icon: "bg-sky-50 text-sky-700 ring-sky-200 dark:bg-sky-950/70 dark:text-sky-300 dark:ring-sky-800",
-    glow: "before:bg-sky-400/16",
-    progress: "bg-sky-500",
-  },
+  success: { icon: "bg-success-soft text-success", progress: "bg-success/60" },
+  error: { icon: "bg-danger-soft text-danger", progress: "bg-danger/60" },
+  info: { icon: "bg-info-soft text-info", progress: "bg-info/60" },
 };
 
 function ToastItem({ toast }: { toast: ToastMessage }) {
@@ -53,22 +38,18 @@ function ToastItem({ toast }: { toast: ToastMessage }) {
   return (
     <div
       className={cn(
-        "toast-enter pointer-events-auto relative w-full overflow-hidden rounded-lg border border-border/80 bg-popover/95 p-4 pr-11 text-popover-foreground shadow-[0_18px_42px_color-mix(in_srgb,#0f172a_18%,transparent)] backdrop-blur-xl",
-        "before:pointer-events-none before:absolute before:-right-12 before:-top-12 before:h-28 before:w-28 before:rounded-full before:blur-2xl before:content-['']",
-        "dark:shadow-[0_20px_48px_color-mix(in_srgb,#000_45%,transparent)]",
-        style.glow,
+        "toast-enter pointer-events-auto relative w-full overflow-hidden rounded-xl border border-border bg-popover p-4 pr-11 text-popover-foreground shadow-lg",
       )}
       role={toast.tone === "error" ? "alert" : "status"}
     >
-      <div className={cn("absolute inset-y-0 left-0 w-1", style.rail)} />
       <div className="relative flex items-center gap-3">
         <div
           className={cn(
-            "flex h-10 w-10 shrink-0 items-center justify-center rounded-md ring-1",
+            "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg",
             style.icon,
           )}
         >
-          <Icon className="h-5 w-5" />
+          <Icon className="h-4 w-4" />
         </div>
         <div className="min-w-0 flex-1 pt-0.5">
           <p className="text-sm font-semibold leading-5">{t(toast.title)}</p>
@@ -82,7 +63,7 @@ function ToastItem({ toast }: { toast: ToastMessage }) {
       <Button
         variant="ghost"
         size="icon"
-        className="absolute right-2 top-5 h-8 w-8 rounded-md text-muted-foreground opacity-75 hover:bg-muted/80 hover:text-foreground hover:opacity-100"
+        className="absolute right-2 top-5 h-8 w-8 rounded-md text-muted-foreground opacity-75 hover:bg-muted hover:text-foreground hover:opacity-100"
         onClick={() => removeToast(toast.id)}
         aria-label={t("Close")}
       >

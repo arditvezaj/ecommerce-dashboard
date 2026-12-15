@@ -53,7 +53,7 @@ export function SettingsPage() {
         title="Application Settings"
         description="Manage platform configuration and scalable commerce operations modules."
       />
-      <div className="space-y-6 p-4 sm:p-6">
+      <div className="space-y-6 px-4 pb-8 pt-4 sm:px-8">
         {overviewQuery.isError ? <ErrorState error={overviewQuery.error} /> : null}
         <SectionPanel
           title="Appearance"

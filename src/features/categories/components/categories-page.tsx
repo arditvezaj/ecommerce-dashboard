@@ -16,6 +16,7 @@ import { BrandForm, CategoryForm } from "@/features/categories/components/catego
 import { useBrands, useCatalogMutations, useCategories } from "@/features/categories/hooks/use-catalog";
 import { useToastStore } from "@/stores/toast-store";
 import type { Brand, Category } from "@/types/domain";
+import { useI18n } from "@/i18n/i18n-provider";
 
 type DialogState =
   | { type: "category"; item?: Category }
@@ -23,6 +24,7 @@ type DialogState =
   | null;
 
 export function CategoriesPage() {
+  const { t } = useI18n();
   const categoriesQuery = useCategories();
   const brandsQuery = useBrands();
   const mutations = useCatalogMutations();
@@ -46,7 +48,7 @@ export function CategoriesPage() {
         id: "parent",
         header: "Parent",
         cell: (category) =>
-          categoriesQuery.data?.find((item) => item.id === category.parentId)?.name ?? "Top-level",
+          categoriesQuery.data?.find((item) => item.id === category.parentId)?.name ?? t("Top-level"),
       },
       { id: "status", header: "Status", cell: (category) => <StatusBadge value={category.active ? "active" : "inactive"} /> },
       { id: "order", header: "Order", cell: (category) => category.displayOrder },
@@ -67,7 +69,7 @@ export function CategoriesPage() {
                 type="button"
                 variant="outline"
                 size="sm"
-                className="border-red-200 bg-red-50 text-red-700 hover:border-red-300 hover:bg-red-100 dark:border-red-900/70 dark:bg-red-950/50 dark:text-red-200 dark:hover:bg-red-950"
+                className="border-danger/25 text-danger hover:border-danger/40 hover:bg-danger-soft"
                 onClick={() => setDeleteTarget({ type: "category", item: category })}
               >
                 <Trash2 className="h-4 w-4" />
@@ -78,7 +80,7 @@ export function CategoriesPage() {
         ),
       },
     ],
-    [categoriesQuery.data],
+    [categoriesQuery.data, t],
   );
 
   const brandColumns = useMemo<readonly DataTableColumn<Brand, string>[]>(
@@ -112,7 +114,7 @@ export function CategoriesPage() {
                 type="button"
                 variant="outline"
                 size="sm"
-                className="border-red-200 bg-red-50 text-red-700 hover:border-red-300 hover:bg-red-100 dark:border-red-900/70 dark:bg-red-950/50 dark:text-red-200 dark:hover:bg-red-950"
+                className="border-danger/25 text-danger hover:border-danger/40 hover:bg-danger-soft"
                 onClick={() => setDeleteTarget({ type: "brand", item: brand })}
               >
                 <Trash2 className="h-4 w-4" />
@@ -170,8 +172,8 @@ export function CategoriesPage() {
           </>
         }
       />
-      <div className="space-y-6 p-4 sm:p-6">
-        <div className="grid gap-3 md:grid-cols-4">
+      <div className="space-y-6 px-4 pb-8 pt-4 sm:px-8">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           <MetricChip label="Categories" value={String(categoriesQuery.data?.length ?? 0)} tone="teal" />
           <MetricChip
             label="Subcategories"
