@@ -53,7 +53,7 @@ export function SettingsPage() {
         title="Application Settings"
         description="Manage platform configuration and scalable commerce operations modules."
       />
-      <div className="space-y-6 p-4 sm:p-6">
+      <div className="space-y-6 px-4 pb-8 pt-4 sm:px-8">
         {overviewQuery.isError ? <ErrorState error={overviewQuery.error} /> : null}
         <SectionPanel
           title="Appearance"
@@ -130,7 +130,7 @@ export function SettingsPage() {
                   <MetricChip label="Currency" value={overviewQuery.data.settings.defaultCurrency} tone="teal" />
                   <MetricChip
                     label="Approval"
-                    value={formatCurrency(overviewQuery.data.settings.orderApprovalThreshold)}
+                    value={formatCurrency(overviewQuery.data.settings.orderApprovalThreshold, overviewQuery.data.settings.defaultCurrency)}
                     tone="amber"
                   />
                   <MetricChip

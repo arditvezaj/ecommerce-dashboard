@@ -17,6 +17,7 @@ export const ADMIN_ROUTES: AdminRoute[] = [
   { label: "Deals", href: "/deals", module: "coupons", action: "view", group: "Operations" },
   { label: "Reviews", href: "/reviews", module: "reviews", action: "view", group: "Operations" },
   { label: "Profile", href: "/profile", module: "profile", action: "view", group: "People" },
+  { label: "Customers", href: "/customers", module: "users", action: "view", group: "People" },
   { label: "Users", href: "/users", module: "users", action: "view", group: "People" },
   { label: "Permissions", href: "/permissions", module: "permissions", action: "view", group: "People" },
   { label: "Notifications", href: "/notifications", module: "notifications", action: "view", group: "Platform" },

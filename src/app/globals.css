@@ -2,62 +2,122 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/*
+ * Green palette: forest → emerald → mint → sage.
+ * Soft, slightly tinted neutrals keep long sessions comfortable;
+ * warm amber/red appear only for real warnings and errors.
+ * The sidebar uses a softer mid-tone green gradient.
+ */
 :root {
-  --background: #f4f7fb;
-  --foreground: #18212f;
+  --background: #f7faf8;
+  --foreground: #14261c;
   --card: #ffffff;
-  --card-foreground: #18212f;
+  --card-foreground: #14261c;
   --popover: #ffffff;
-  --popover-foreground: #18212f;
-  --primary: #16756a;
+  --popover-foreground: #14261c;
+  --primary: #1f7a4d;
   --primary-foreground: #ffffff;
-  --secondary: #e7edf5;
-  --secondary-foreground: #213246;
-  --muted: #edf2f7;
-  --muted-foreground: #67758a;
-  --accent: #eef2ff;
-  --accent-foreground: #3730a3;
-  --destructive: #c24132;
+  --secondary: #e6f0e9;
+  --secondary-foreground: #1d3a2a;
+  --muted: #eef4f0;
+  --muted-foreground: #5f7468;
+  --accent: #e2f3e8;
+  --accent-foreground: #17643e;
+  --destructive: #c0473b;
   --destructive-foreground: #ffffff;
-  --border: #d9e2ec;
-  --input: #ccd7e2;
-  --ring: #2a9d8f;
-  --surface: #ffffffcc;
+  --border: #dde8e0;
+  --input: #cfddd3;
+  --ring: #3f9a6b;
+  --surface: #ffffff;
   --surface-strong: #ffffff;
-  --chart-1: #16756a;
-  --chart-2: #4f46e5;
-  --chart-3: #f59e0b;
-  --chart-4: #db2777;
-  --chart-5: #0ea5e9;
+
+  --sidebar: #1f6145;
+  --sidebar-to: #18503a;
+  --sidebar-foreground: #f2f9f5;
+  --sidebar-muted: #c2dccd;
+  --sidebar-accent: #2b7354;
+  --sidebar-border: #2c6b4f;
+  --sidebar-primary: #a6f0c6;
+
+  --hero-from: #17603d;
+  --hero-to: #2e9a62;
+
+  --success: #1f7a4d;
+  --success-soft: #e2f3e8;
+  --warning: #a8661c;
+  --warning-soft: #fbf1e1;
+  --danger: #b8443a;
+  --danger-soft: #fbecea;
+  --info: #2f7067;
+  --info-soft: #e2f1ee;
+
+  --green-1: #1f7a4d;
+  --green-2: #3fa56e;
+  --green-3: #7cc79b;
+  --green-4: #2f7067;
+  --green-5: #8aa66b;
+
+  --chart-1: #1f7a4d;
+  --chart-2: #3fa56e;
+  --chart-3: #7cc79b;
+  --chart-4: #2f7067;
+  --chart-5: #b5dcc3;
 }
 
 .dark {
-  --background: #0d131b;
-  --foreground: #edf4fb;
-  --card: #141c26;
-  --card-foreground: #edf4fb;
-  --popover: #151e28;
-  --popover-foreground: #edf4fb;
-  --primary: #54d3c3;
-  --primary-foreground: #06110f;
-  --secondary: #223044;
-  --secondary-foreground: #eff6ff;
-  --muted: #1e2937;
-  --muted-foreground: #a9b7c9;
-  --accent: #232b55;
-  --accent-foreground: #c7d2fe;
-  --destructive: #f97066;
-  --destructive-foreground: #1f0a08;
-  --border: #2d3b4e;
-  --input: #3b4a60;
-  --ring: #68e2d5;
-  --surface: #141c26d9;
-  --surface-strong: #182231;
-  --chart-1: #54d3c3;
-  --chart-2: #8b8cf6;
-  --chart-3: #fbbf24;
-  --chart-4: #f472b6;
-  --chart-5: #38bdf8;
+  --background: #0c1510;
+  --foreground: #e1ece5;
+  --card: #122019;
+  --card-foreground: #e1ece5;
+  --popover: #15251d;
+  --popover-foreground: #e1ece5;
+  --primary: #4cc38a;
+  --primary-foreground: #06140d;
+  --secondary: #1a2c22;
+  --secondary-foreground: #e1ece5;
+  --muted: #18291f;
+  --muted-foreground: #92ab9c;
+  --accent: #173826;
+  --accent-foreground: #8fe0b3;
+  --destructive: #e08277;
+  --destructive-foreground: #1a0d0b;
+  --border: #20352a;
+  --input: #2a4235;
+  --ring: #4cc38a;
+  --surface: #122019;
+  --surface-strong: #15251d;
+
+  --sidebar: #0d1d15;
+  --sidebar-to: #0a1610;
+  --sidebar-foreground: #dcebe2;
+  --sidebar-muted: #7f9c8c;
+  --sidebar-accent: #15301f;
+  --sidebar-border: #16271d;
+  --sidebar-primary: #6fdc9f;
+
+  --hero-from: #123d28;
+  --hero-to: #1d6b45;
+
+  --success: #6fd09c;
+  --success-soft: #16301f;
+  --warning: #d9a25c;
+  --warning-soft: #2b2316;
+  --danger: #e58a7f;
+  --danger-soft: #2d1b19;
+  --info: #7fc4b8;
+  --info-soft: #142c28;
+
+  --green-1: #4cc38a;
+  --green-2: #7fd6a5;
+  --green-3: #2f8f5d;
+  --green-4: #6fb9ad;
+  --green-5: #a9c58a;
+
+  --chart-1: #4cc38a;
+  --chart-2: #2f8f5d;
+  --chart-3: #7fd6a5;
+  --chart-4: #6fb9ad;
+  --chart-5: #24503a;
 }
 
 @theme inline {
@@ -82,8 +142,27 @@
   --color-ring: var(--ring);
   --color-surface: var(--surface);
   --color-surface-strong: var(--surface-strong);
-  --font-sans: Arial, Helvetica, sans-serif;
-  --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-green-1: var(--green-1);
+  --color-green-2: var(--green-2);
+  --color-green-3: var(--green-3);
+  --color-green-4: var(--green-4);
+  --color-green-5: var(--green-5);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --font-sans: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
 }
 
 * {
@@ -98,7 +177,10 @@ body {
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  font-feature-settings: "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
 
@@ -129,64 +211,70 @@ textarea:disabled,
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--primary) 24%, transparent);
+  background: color-mix(in srgb, var(--primary) 20%, transparent);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 .app-background {
   background:
-    linear-gradient(180deg, color-mix(in srgb, var(--background) 88%, white) 0%, var(--background) 34rem),
-    repeating-linear-gradient(
-      90deg,
-      transparent 0,
-      transparent 34px,
-      color-mix(in srgb, var(--border) 28%, transparent) 35px
-    );
-}
-
-.dark .app-background {
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--background) 84%, #1d2b3d) 0%, var(--background) 34rem),
-    repeating-linear-gradient(
-      90deg,
-      transparent 0,
-      transparent 34px,
-      color-mix(in srgb, var(--border) 20%, transparent) 35px
-    );
+    radial-gradient(60rem 30rem at 100% -10%, color-mix(in srgb, var(--primary) 5%, transparent), transparent 70%),
+    var(--background);
 }
 
 .surface-panel {
-  border: 1px solid color-mix(in srgb, var(--border) 86%, transparent);
+  border: 1px solid var(--border);
   background: var(--surface);
-  box-shadow: 0 1px 2px color-mix(in srgb, #0f172a 8%, transparent),
-    0 12px 32px color-mix(in srgb, #0f172a 6%, transparent);
+  box-shadow: 0 1px 2px color-mix(in srgb, #0f2e21 5%, transparent),
+    0 8px 24px -12px color-mix(in srgb, #0f2e21 12%, transparent);
+}
+
+.sidebar-surface {
+  background: linear-gradient(180deg, var(--sidebar) 0%, var(--sidebar-to) 100%);
+}
+
+.hero-gradient {
+  background:
+    radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--hero-to) 85%, white 15%) 0%, transparent 55%),
+    linear-gradient(135deg, var(--hero-from) 0%, var(--hero-to) 100%);
+}
+
+.hero-pattern {
+  background-image: radial-gradient(color-mix(in srgb, white 14%, transparent) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+@keyframes login-zoom {
+  from {
+    transform: scale(1.08);
+  }
+  to {
+    transform: scale(1);
+  }
 }
 
 .dark .surface-panel {
-  box-shadow: 0 1px 2px color-mix(in srgb, #000 28%, transparent),
-    0 16px 40px color-mix(in srgb, #000 20%, transparent);
+  box-shadow: none;
 }
 
 .soft-divider {
-  border-color: color-mix(in srgb, var(--border) 78%, transparent);
+  border-color: var(--border);
 }
 
 .visual-table {
-  border-spacing: 0 0.35rem;
-  border-collapse: separate;
+  border-collapse: collapse;
 }
 
-.visual-table tbody tr {
-  background: color-mix(in srgb, var(--card) 78%, transparent);
+.visual-table thead th {
+  background: color-mix(in srgb, var(--muted) 60%, transparent);
 }
 
-.visual-table tbody td:first-child {
-  border-bottom-left-radius: 8px;
-  border-top-left-radius: 8px;
-}
-
-.visual-table tbody td:last-child {
-  border-bottom-right-radius: 8px;
-  border-top-right-radius: 8px;
+/* Thin, unobtrusive scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--muted-foreground) 30%, transparent) transparent;
 }
 
 @keyframes toast-slide-in {

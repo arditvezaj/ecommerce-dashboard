@@ -37,10 +37,10 @@ import {
   useOrderMutations,
   useOrders,
 } from "@/features/orders/hooks/use-orders";
+import { useCurrencyFormatter } from "@/features/settings/hooks/use-app-settings";
 import {
   cn,
   downloadCsvExport,
-  formatCurrency,
   formatDate,
   formatDateTime,
 } from "@/lib/utils";
@@ -49,6 +49,7 @@ import type {
   OrderSortField,
 } from "@/services/orders-service";
 import { useToastStore } from "@/stores/toast-store";
+import { useI18n } from "@/i18n/i18n-provider";
 import type { Order, OrderStatus } from "@/types/domain";
 
 const orderStatusFilters: Array<{
@@ -61,45 +62,46 @@ const orderStatusFilters: Array<{
     value: "all",
     label: "All",
     className:
-      "border-slate-200 bg-slate-100/80 text-slate-700 hover:border-slate-300 hover:bg-slate-200/80 dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-200 dark:hover:bg-slate-800",
+      "border-border bg-card text-muted-foreground hover:border-primary/40 hover:bg-accent hover:text-accent-foreground",
     activeClassName:
-      "border-slate-950 bg-slate-950 text-white  hover:bg-slate-800 dark:border-white dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100",
+      "border-primary bg-primary text-primary-foreground shadow-sm hover:bg-primary/90",
   },
   {
     value: "pending",
     label: "Pending",
     className:
-      "border-amber-200 bg-amber-50 text-amber-700 hover:border-amber-300 hover:bg-amber-100 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200 dark:hover:bg-amber-500/20",
+      "border-border bg-card text-muted-foreground hover:border-primary/40 hover:bg-accent hover:text-accent-foreground",
     activeClassName:
-      "border-amber-500 bg-amber-500 text-white hover:bg-amber-400 dark:border-amber-400 dark:bg-amber-400 dark:text-amber-950 dark:hover:bg-amber-300",
+      "border-primary bg-primary text-primary-foreground shadow-sm hover:bg-primary/90",
   },
   {
     value: "delivered",
     label: "Delivered",
     className:
-      "border-emerald-200 bg-emerald-50 text-emerald-700 hover:border-emerald-300 hover:bg-emerald-100 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200 dark:hover:bg-emerald-500/20",
+      "border-border bg-card text-muted-foreground hover:border-primary/40 hover:bg-accent hover:text-accent-foreground",
     activeClassName:
-      "border-emerald-500 bg-emerald-500 text-white hover:bg-emerald-400 dark:border-emerald-400 dark:bg-emerald-400 dark:text-emerald-950 dark:hover:bg-emerald-300",
+      "border-primary bg-primary text-primary-foreground shadow-sm hover:bg-primary/90",
   },
   {
     value: "cancelled",
     label: "Cancelled",
     className:
-      "border-rose-200 bg-rose-50 text-rose-700 hover:border-rose-300 hover:bg-rose-100 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200 dark:hover:bg-rose-500/20",
+      "border-border bg-card text-muted-foreground hover:border-primary/40 hover:bg-accent hover:text-accent-foreground",
     activeClassName:
-      "border-rose-500 bg-rose-500 text-white hover:bg-rose-400 dark:border-rose-400 dark:bg-rose-400 dark:text-rose-950 dark:hover:bg-rose-300",
+      "border-primary bg-primary text-primary-foreground shadow-sm hover:bg-primary/90",
   },
   {
     value: "refunded",
     label: "Refunded",
     className:
-      "border-sky-200 bg-sky-50 text-sky-700 hover:border-sky-300 hover:bg-sky-100 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-200 dark:hover:bg-sky-500/20",
+      "border-border bg-card text-muted-foreground hover:border-primary/40 hover:bg-accent hover:text-accent-foreground",
     activeClassName:
-      "border-sky-500 bg-sky-500 text-white hover:bg-sky-400 dark:border-sky-400 dark:bg-sky-400 dark:text-sky-950 dark:hover:bg-sky-300",
+      "border-primary bg-primary text-primary-foreground shadow-sm hover:bg-primary/90",
   },
 ];
 
 export function OrdersPage() {
+  const { t } = useI18n();
   const [request, setRequest] = useState<OrderListRequest>({
     page: 1,
     pageSize: 10,
@@ -116,6 +118,7 @@ export function OrdersPage() {
   const selectedOrder = orderDetailQuery.data ?? selectedOrderPreview;
   const mutations = useOrderMutations();
   const pushToast = useToastStore((state) => state.pushToast);
+  const formatCurrency = useCurrencyFormatter();
 
   const columns = useMemo<readonly DataTableColumn<Order, OrderSortField>[]>(
     () => [
@@ -179,7 +182,7 @@ export function OrdersPage() {
         ),
       },
     ],
-    [],
+    [formatCurrency],
   );
 
   const exportOrders = () => {
@@ -248,8 +251,8 @@ export function OrdersPage() {
           </PermissionGate>
         }
       />
-      <div className="space-y-4 p-4 sm:p-6">
-        <div className="surface-panel rounded-lg p-3">
+      <div className="space-y-6 px-4 pb-8 pt-4 sm:px-8">
+        <div className="surface-panel rounded-2xl p-3">
           <div className="flex flex-col gap-3 xl:flex-row xl:items-center">
             <div className="relative min-w-0 flex-1">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -268,7 +271,7 @@ export function OrdersPage() {
             </div>
             <div
               className="flex flex-wrap gap-2"
-              aria-label="Filter orders by status"
+              aria-label={t("Filter orders by status")}
             >
               {orderStatusFilters.map((statusFilter) => {
                 const active =
@@ -299,7 +302,7 @@ export function OrdersPage() {
           </div>
         </div>
         {ordersQuery.isError ? <ErrorState error={ordersQuery.error} /> : null}
-        <div className="surface-panel overflow-hidden rounded-lg">
+        <div className="surface-panel overflow-hidden rounded-2xl">
           <DataTable
             items={ordersQuery.data?.data ?? []}
             columns={columns}
@@ -402,8 +405,8 @@ export function OrdersPage() {
                       key={event.id}
                       icon={ClipboardCheck}
                       tone="indigo"
-                      title={event.label}
-                      description={event.description}
+                      title={t(event.label)}
+                      description={event.description ? t(event.description) : undefined}
                       meta={
                         <span className="text-xs font-medium text-muted-foreground">
                           {formatDateTime(event.happenedAt)}

@@ -29,7 +29,7 @@ export function Select({ className, children, ...props }: SelectProps) {
   return (
     <select
       className={cn(
-        "h-10 w-full rounded-md border border-input bg-card/85 px-3 text-sm outline-none transition-all hover:border-ring/40 focus:border-ring focus:bg-card focus:ring-2 focus:ring-ring/20 disabled:cursor-not-allowed disabled:opacity-60",
+        "h-10 w-full rounded-lg border border-input bg-card px-3 text-sm outline-none transition-all hover:border-muted-foreground/40 focus:border-ring focus:ring-3 focus:ring-ring/15 disabled:cursor-not-allowed disabled:opacity-60",
         className,
       )}
       {...props}

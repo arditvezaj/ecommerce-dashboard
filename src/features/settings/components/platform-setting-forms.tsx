@@ -21,6 +21,12 @@ import type {
   UpsertTaxRuleInput,
 } from "@/services/settings-service";
 import type { PaymentMethod, ShippingMethod, TaxRule } from "@/types/domain";
+import { useI18n } from "@/i18n/i18n-provider";
+
+function ActiveLabel() {
+  const { t } = useI18n();
+  return <>{t("Active")}</>;
+}
 
 const taxRuleToValues = (taxRule?: TaxRule): TaxRuleFormValues => ({
   name: taxRule?.name ?? "",
@@ -98,7 +104,7 @@ export function TaxRuleForm({
       </div>
       <label className="flex items-center gap-2 text-sm">
         <Checkbox {...form.register("active")} />
-        Active
+        <ActiveLabel />
       </label>
       <FormActions pending={pending || form.formState.isSubmitting} editing={Boolean(taxRule)} onCancel={onCancel} />
     </form>
@@ -140,7 +146,7 @@ export function ShippingMethodForm({
       </FormField>
       <label className="flex items-center gap-2 text-sm">
         <Checkbox {...form.register("active")} />
-        Active
+        <ActiveLabel />
       </label>
       <FormActions pending={pending || form.formState.isSubmitting} editing={Boolean(method)} onCancel={onCancel} />
     </form>
@@ -179,7 +185,7 @@ export function PaymentMethodForm({
       </div>
       <label className="flex items-center gap-2 text-sm">
         <Checkbox {...form.register("active")} />
-        Active
+        <ActiveLabel />
       </label>
       <FormActions pending={pending || form.formState.isSubmitting} editing={Boolean(method)} onCancel={onCancel} />
     </form>

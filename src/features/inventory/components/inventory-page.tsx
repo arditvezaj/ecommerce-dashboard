@@ -54,7 +54,7 @@ export function InventoryPage() {
           <div>
             <p className="font-medium">{item.productName}</p>
             <p className="text-xs text-muted-foreground">
-              {item.variantName ?? "Product"} / {item.sku}
+              {item.variantName ?? t("Product")} / {item.sku}
             </p>
           </div>
         ),
@@ -75,7 +75,7 @@ export function InventoryPage() {
       { id: "outgoing", header: "Outgoing", cell: (item) => formatNumber(item.outgoingStock) },
       { id: "updated", header: "Updated", sortable: "updatedAt", cell: (item) => formatDateTime(item.updatedAt) },
     ],
-    [],
+    [t],
   );
 
   const exportInventory = () => {
@@ -109,13 +109,13 @@ export function InventoryPage() {
           </>
         }
       />
-      <div className="space-y-6 p-4 sm:p-6">
-        <div className="grid gap-3 md:grid-cols-3">
+      <div className="space-y-6 px-4 pb-8 pt-4 sm:px-8">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
           <MetricChip label="Visible stock" value={formatNumber(totalVisibleStock)} tone="teal" />
           <MetricChip label="Low stock rows" value={formatNumber(visibleLowStock)} tone="amber" />
           <MetricChip label="Warehouses" value={formatNumber(warehousesQuery.data?.length ?? 0)} tone="sky" />
         </div>
-        <div className="surface-panel grid gap-3 rounded-lg p-4 md:grid-cols-[minmax(220px,1fr)_220px_auto]">
+        <div className="surface-panel grid gap-3 rounded-2xl p-4 md:grid-cols-[minmax(220px,1fr)_220px_auto]">
           <Input
             placeholder="Search stock, SKUs, warehouses..."
             value={request.search}
@@ -143,7 +143,7 @@ export function InventoryPage() {
           </label>
         </div>
         {inventoryQuery.isError ? <ErrorState error={inventoryQuery.error} /> : null}
-        <div className="surface-panel overflow-hidden rounded-lg">
+        <div className="surface-panel overflow-hidden rounded-2xl">
           <DataTable
             items={inventoryQuery.data?.data ?? []}
             columns={columns}
@@ -179,7 +179,7 @@ export function InventoryPage() {
                   meta={
                     <>
                       <StatusBadge value={movement.type} />
-                      <span className={movement.quantity < 0 ? "font-semibold text-red-700" : "font-semibold text-emerald-700"}>
+                      <span className={movement.quantity < 0 ? "font-semibold text-danger" : "font-semibold text-success"}>
                         {movement.quantity > 0 ? "+" : ""}
                         {movement.quantity}
                       </span>

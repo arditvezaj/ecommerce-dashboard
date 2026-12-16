@@ -17,8 +17,8 @@ export function Pagination({
   const { t } = useI18n();
 
   return (
-    <div className="flex flex-col gap-2 border-t border-border/80 bg-muted/20 px-4 py-3 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-      <span className="font-medium">
+    <div className="flex flex-col gap-2 border-t border-border px-4 py-3 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+      <span className="tabular-nums">
         {t("Page")} {meta.page} {t("of")} {meta.totalPages}, {meta.totalItems} {t("items")}
       </span>
       <div className="flex items-center gap-2">

@@ -17,7 +17,7 @@ import {
 } from "@/features/settings/components/platform-setting-forms";
 import { useSettingsMutations } from "@/features/settings/hooks/use-settings-overview";
 import { useI18n } from "@/i18n/i18n-provider";
-import { formatCurrency } from "@/lib/utils";
+import { useCurrencyFormatter } from "@/features/settings/hooks/use-app-settings";
 import type { UpsertDealInput } from "@/services/deals-service";
 import type {
   UpsertPaymentMethodInput,
@@ -56,6 +56,7 @@ export function PlatformManagementPanels({
   const settingsMutations = useSettingsMutations();
   const pushToast = useToastStore((state) => state.pushToast);
   const { t } = useI18n();
+  const formatCurrency = useCurrencyFormatter();
 
   const closeDialog = () => {
     setOpenDialog(null);
@@ -191,7 +192,7 @@ export function PlatformManagementPanels({
                         type="button"
                         variant="outline"
                         size="sm"
-                        className="border-red-200 bg-red-50 text-red-700 hover:bg-red-100 dark:border-red-900/70 dark:bg-red-950/50 dark:text-red-200"
+                        className="border-danger/25 text-danger hover:border-danger/40 hover:bg-danger-soft"
                         onClick={() => setDeleteTarget({ kind: "deal", id: coupon.id, label: coupon.code })}
                       >
                         <Trash2 className="h-4 w-4" />
@@ -248,7 +249,7 @@ export function PlatformManagementPanels({
                         type="button"
                         variant="outline"
                         size="sm"
-                        className="border-red-200 bg-red-50 text-red-700 hover:bg-red-100 dark:border-red-900/70 dark:bg-red-950/50 dark:text-red-200"
+                        className="border-danger/25 text-danger hover:border-danger/40 hover:bg-danger-soft"
                         onClick={() => setDeleteTarget({ kind: "tax", id: tax.id, label: tax.name })}
                       >
                         <Trash2 className="h-4 w-4" />
@@ -305,7 +306,7 @@ export function PlatformManagementPanels({
                         type="button"
                         variant="outline"
                         size="sm"
-                        className="border-red-200 bg-red-50 text-red-700 hover:bg-red-100 dark:border-red-900/70 dark:bg-red-950/50 dark:text-red-200"
+                        className="border-danger/25 text-danger hover:border-danger/40 hover:bg-danger-soft"
                         onClick={() => setDeleteTarget({ kind: "shipping", id: method.id, label: method.name })}
                       >
                         <Trash2 className="h-4 w-4" />
@@ -362,7 +363,7 @@ export function PlatformManagementPanels({
                         type="button"
                         variant="outline"
                         size="sm"
-                        className="border-red-200 bg-red-50 text-red-700 hover:bg-red-100 dark:border-red-900/70 dark:bg-red-950/50 dark:text-red-200"
+                        className="border-danger/25 text-danger hover:border-danger/40 hover:bg-danger-soft"
                         onClick={() => setDeleteTarget({ kind: "payment", id: method.id, label: method.name })}
                       >
                         <Trash2 className="h-4 w-4" />
@@ -431,7 +432,10 @@ export function PlatformManagementPanels({
       <ConfirmDialog
         open={Boolean(deleteTarget)}
         title="Delete record"
-        description={`Delete ${deleteTarget?.label ?? "this record"} from the settings store.`}
+        description={t("Delete {name} from the settings store.").replace(
+          "{name}",
+          deleteTarget?.label ?? t("this record"),
+        )}
         confirmLabel="Delete"
         destructive
         pending={

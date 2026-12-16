@@ -77,7 +77,7 @@ export function ReviewsPage() {
         header: "Rating",
         sortable: "rating",
         cell: (review) => (
-          <span className="inline-flex items-center gap-1 font-semibold text-amber-600">
+          <span className="inline-flex items-center gap-1 font-semibold text-warning">
             <Star className="h-4 w-4 fill-current" />
             {review.rating}/5
           </span>
@@ -146,7 +146,7 @@ export function ReviewsPage() {
                 type="button"
                 variant="outline"
                 size="sm"
-                className="border-red-200 bg-red-50 text-red-700 hover:border-red-300 hover:bg-red-100 dark:border-red-900/70 dark:bg-red-950/50 dark:text-red-200 dark:hover:bg-red-950"
+                className="border-danger/25 text-danger hover:border-danger/40 hover:bg-danger-soft"
                 onClick={() => {
                   setSelectedIds([review.id]);
                   setDeleteOpen(true);
@@ -247,14 +247,14 @@ export function ReviewsPage() {
           </>
         }
       />
-      <div className="space-y-4 p-4 sm:p-6">
-        <div className="grid gap-3 md:grid-cols-4">
+      <div className="space-y-6 px-4 pb-8 pt-4 sm:px-8">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           <MetricChip label="Total results" value={formatNumber(reviewsQuery.data?.meta.totalItems ?? 0)} tone="teal" />
           <MetricChip label="Pending visible" value={formatNumber(pendingVisible)} tone="amber" />
           <MetricChip label="Average rating" value={averageRating.toFixed(1)} tone="indigo" />
           <MetricChip label="Selected" value={formatNumber(selectedIds.length)} tone="rose" />
         </div>
-        <div className="surface-panel grid gap-3 rounded-lg p-4 lg:grid-cols-[minmax(220px,1fr)_180px_180px]">
+        <div className="surface-panel grid gap-3 rounded-2xl p-4 md:grid-cols-2 lg:grid-cols-[minmax(200px,1fr)_minmax(0,180px)_minmax(0,180px)] md:[&>*:first-child]:col-span-2 lg:[&>*:first-child]:col-span-1">
           <Input
             placeholder="Search products, authors, comments..."
             value={request.search}
@@ -288,13 +288,13 @@ export function ReviewsPage() {
           >
             {ratingOptions.map((rating) => (
               <option key={rating} value={rating}>
-                {rating === "all" ? "All ratings" : `${rating} stars`}
+                {rating === "all" ? "All ratings" : rating === 1 ? "1 star" : `${rating} stars`}
               </option>
             ))}
           </Select>
         </div>
         {selectedIds.length > 0 ? (
-          <div className="surface-panel flex flex-wrap items-center justify-between gap-2 rounded-lg p-3">
+          <div className="surface-panel flex flex-wrap items-center justify-between gap-2 rounded-2xl p-3">
             <span className="text-sm text-muted-foreground">
               {selectedIds.length} {t("selected")}
             </span>
@@ -321,7 +321,7 @@ export function ReviewsPage() {
           </div>
         ) : null}
         {reviewsQuery.isError ? <ErrorState error={reviewsQuery.error} /> : null}
-        <div className="surface-panel overflow-hidden rounded-lg">
+        <div className="surface-panel overflow-hidden rounded-2xl">
           <DataTable
             items={visibleReviews}
             columns={columns}
