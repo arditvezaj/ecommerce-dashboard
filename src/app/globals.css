@@ -246,6 +246,15 @@ textarea:disabled,
   background-size: 18px 18px;
 }
 
+@keyframes login-zoom {
+  from {
+    transform: scale(1.08);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
 .dark .surface-panel {
   box-shadow: none;
 }

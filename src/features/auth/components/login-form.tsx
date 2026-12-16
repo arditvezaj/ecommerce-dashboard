@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight, Check, LockKeyhole, Package, ShieldCheck, ShoppingBag } from "lucide-react";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
@@ -77,46 +77,73 @@ export function LoginForm() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <div className="grid min-h-screen lg:grid-cols-[minmax(0,1fr)_minmax(440px,520px)]">
-        <section className="hero-gradient relative hidden flex-col justify-between overflow-hidden p-10 text-white lg:flex xl:p-14">
-          <div className="hero-pattern pointer-events-none absolute inset-0 opacity-50 mask-[linear-gradient(160deg,black,transparent_70%)]" aria-hidden />
-          <div className="pointer-events-none absolute -bottom-32 -left-20 h-96 w-96 rounded-full bg-white/10 blur-3xl" aria-hidden />
-          <div className="relative [&_p]:text-white [&_p+p]:text-white/70">
-            <Brand />
-          </div>
-          <div className="relative max-w-xl">
-            <h1 className="text-4xl font-semibold leading-[1.1] tracking-tight xl:text-5xl">
-              {t("A calmer control room for commerce teams")}
-            </h1>
-            <p className="mt-5 max-w-lg text-base leading-7 text-white/75">
-              {t("Manage catalog data, inventory movement, orders, users, roles, permissions, and platform settings from a single permission-aware workspace.")}
-            </p>
-            <div className="relative mt-10 aspect-[16/9] max-w-xl overflow-hidden rounded-2xl ring-1 ring-white/20 shadow-2xl shadow-black/20">
-              <Image
-                src="/brand/login-operations-photo.png"
-                alt={t("Ecommerce fulfilment workspace with inventory, parcels, and analytics dashboards")}
-                fill
-                sizes="(min-width: 1280px) 576px, 50vw"
-                className="object-cover"
-                priority
-              />
-            </div>
-          </div>
-          <p className="relative text-xs text-white/60">
-            {t("REST mode uses the seeded backend and bearer tokens from the NestJS API.")}
-          </p>
-        </section>
+      <div className="grid min-h-screen lg:grid-cols-[minmax(0,1fr)_minmax(460px,560px)]">
+        <section className="relative hidden overflow-hidden text-white lg:block">
+          <Image
+            src="/brand/login-operations-photo.png"
+            alt={t("Ecommerce fulfilment workspace with inventory, parcels, and analytics dashboards")}
+            fill
+            sizes="(min-width: 1024px) 60vw, 100vw"
+            className="object-cover motion-safe:animate-[login-zoom_24s_ease-out_forwards]"
+            priority
+          />
+          <div className="absolute inset-0 bg-linear-to-t from-[#06281a] via-[#0b3a26]/70 to-[#0b3a26]/30" aria-hidden />
+          <div className="absolute inset-0 bg-linear-to-r from-black/30 to-transparent" aria-hidden />
+          <div className="hero-pattern pointer-events-none absolute inset-0 opacity-30 mask-[linear-gradient(200deg,black,transparent_55%)]" aria-hidden />
 
-        <main className="app-background flex min-h-screen items-center justify-center px-5 py-10 sm:px-8">
-          <div className="w-full max-w-sm">
-            <div className="mb-10 lg:hidden">
+          <div className="relative flex h-full flex-col justify-between p-10 xl:p-14">
+            <div className="w-fit rounded-2xl border border-white/15 bg-white/10 px-3 py-2 backdrop-blur-md [&_p]:text-white [&_p+p]:text-white/70">
               <Brand />
             </div>
 
-            <h2 className="text-2xl font-semibold tracking-tight">{t("Sign in")}</h2>
+            <div className="max-w-xl">
+              <div className="mb-6 flex flex-wrap gap-2">
+                {[
+                  { icon: Package, label: "Inventory" },
+                  { icon: ShoppingBag, label: "Orders" },
+                  { icon: ShieldCheck, label: "Roles" },
+                ].map(({ icon: Icon, label }) => (
+                  <span
+                    key={label}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-medium text-white/90 backdrop-blur-md"
+                  >
+                    <Icon className="h-3.5 w-3.5" />
+                    {t(label)}
+                  </span>
+                ))}
+              </div>
+              <h1 className="text-4xl font-semibold leading-[1.1] tracking-tight drop-shadow-sm xl:text-5xl">
+                {t("A calmer control room for commerce teams")}
+              </h1>
+              <p className="mt-5 max-w-lg text-base leading-7 text-white/80">
+                {t("Manage catalog data, inventory movement, orders, users, roles, permissions, and platform settings from a single permission-aware workspace.")}
+              </p>
+              <p className="mt-10 border-t border-white/15 pt-5 text-xs text-white/60">
+                {t("REST mode uses the seeded backend and bearer tokens from the NestJS API.")}
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <main className="relative flex min-h-screen items-center justify-center overflow-hidden px-5 py-10 sm:px-8">
+          <div className="app-background absolute inset-0" aria-hidden />
+          <div className="absolute inset-0 bg-[url('/brand/login-operations-photo.png')] bg-cover bg-center opacity-[0.06] blur-sm lg:hidden" aria-hidden />
+          <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-primary/15 blur-3xl" aria-hidden />
+          <div className="pointer-events-none absolute -bottom-32 -left-16 h-96 w-96 rounded-full bg-emerald-300/20 blur-3xl dark:bg-emerald-500/10" aria-hidden />
+          <div className="hero-pattern pointer-events-none absolute inset-0 opacity-60 invert mask-[radial-gradient(ellipse_at_center,black,transparent_70%)] dark:invert-0 dark:opacity-30" aria-hidden />
+
+          <div className="relative w-full max-w-md rounded-3xl border border-border/70 bg-card/80 p-7 shadow-xl shadow-primary/5 backdrop-blur-xl sm:p-9">
+            <div className="mb-8 lg:hidden">
+              <Brand />
+            </div>
+
+            <span className="mb-5 flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/20">
+              <LockKeyhole className="h-5 w-5" />
+            </span>
+            <h2 className="text-2xl font-semibold tracking-tight">{t("Welcome back")}</h2>
             <p className="mt-2 text-sm text-muted-foreground">
               {t("Use a demo account with password")}{" "}
-              <span className="font-mono font-medium text-foreground">password123</span>.
+              <span className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-xs font-medium text-foreground">password123</span>.
             </p>
 
             <div className="mt-6 grid gap-2" role="radiogroup" aria-label={t("Workspace")}>
@@ -130,10 +157,10 @@ export function LoginForm() {
                     aria-checked={selected}
                     onClick={() => form.setValue("email", account.email, { shouldDirty: true, shouldValidate: true })}
                     className={cn(
-                      "flex items-center gap-3 rounded-xl border px-3.5 py-3 text-left transition-colors",
+                      "flex items-center gap-3 rounded-xl border px-3.5 py-3 text-left transition-all",
                       selected
-                        ? "border-primary/40 bg-accent"
-                        : "border-border bg-card hover:bg-muted/60",
+                        ? "border-primary/50 bg-accent shadow-sm ring-1 ring-primary/20"
+                        : "border-border bg-background/60 hover:-translate-y-px hover:border-primary/30 hover:bg-muted/60",
                     )}
                   >
                     <span className="min-w-0 flex-1">
@@ -168,9 +195,13 @@ export function LoginForm() {
                   {...form.register("password")}
                 />
               </FormField>
-              <Button type="submit" className="h-11 w-full" disabled={form.formState.isSubmitting}>
-                {form.formState.isSubmitting ? "Signing in..." : "Sign in"}
-                <ArrowRight className="h-4 w-4" />
+              <Button
+                type="submit"
+                className="group h-11 w-full shadow-lg shadow-primary/20"
+                disabled={form.formState.isSubmitting}
+              >
+                {form.formState.isSubmitting ? t("Signing in...") : t("Sign in")}
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
               </Button>
             </form>
           </div>
