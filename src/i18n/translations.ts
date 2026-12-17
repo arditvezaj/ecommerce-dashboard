@@ -706,7 +706,6 @@ const sq: Record<TranslationKey, string> = {
   "Quantity cannot be zero.": "Sasia nuk mund të jetë zero.",
   "Rate cannot be negative.": "Norma nuk mund të jetë negative.",
   "Ratings stop at five stars.": "Vlerësimi maksimal është pesë yje.",
-  "Region is required.": "Rajoni është i detyrueshëm.",
   "Review comment is required.": "Komenti i vlerësimit është i detyrueshëm.",
   "SEO description is required.": "Përshkrimi SEO është i detyrueshëm.",
   "SEO title is required.": "Titulli SEO është i detyrueshëm.",
@@ -721,7 +720,6 @@ const sq: Record<TranslationKey, string> = {
   "Store description is required.": "Përshkrimi i dyqanit është i detyrueshëm.",
   "Store name is required.": "Emri i dyqanit është i detyrueshëm.",
   "Tax name is required.": "Emri i taksës është i detyrueshëm.",
-  "Tax rate must be between 0 and 1.": "Norma e taksës duhet të jetë ndërmjet 0 dhe 1.",
   "Title is required.": "Titulli është i detyrueshëm.",
   "Transport method name is required.": "Emri i metodës së transportit është i detyrueshëm.",
   "Upload an image or enter a valid image URL.": "Ngarkoni një imazh ose shkruani një URL të vlefshme imazhi.",
@@ -729,8 +727,14 @@ const sq: Record<TranslationKey, string> = {
   "Use a shorter description.": "Përdorni një përshkrim më të shkurtër.",
   "Use a shorter message.": "Përdorni një mesazh më të shkurtër.",
   "Use a shorter title.": "Përdorni një titull më të shkurtër.",
-  "Use decimal rates such as 0.08.": "Përdorni norma decimale si 0.08.",
   "Use lowercase letters, numbers, and dashes.": "Përdorni shkronja të vogla, numra dhe viza.",
+  "Back to settings": "Kthehu te cilësimet",
+  "Search taxes...": "Kërko taksa...",
+  "Search transport methods...": "Kërko metoda transporti...",
+  "Search payment methods...": "Kërko metoda pagese...",
+  "Rate (%)": "Norma (%)",
+  "Tax rate (%)": "Norma e taksës (%)",
+  "Tax rate must be between 0 and 100.": "Norma e taksës duhet të jetë ndërmjet 0 dhe 100.",
 };
 
 const de: Record<TranslationKey, string> = {
@@ -1425,7 +1429,6 @@ const de: Record<TranslationKey, string> = {
   "Quantity cannot be zero.": "Die Menge darf nicht null sein.",
   "Rate cannot be negative.": "Der Satz darf nicht negativ sein.",
   "Ratings stop at five stars.": "Bewertungen enden bei fünf Sternen.",
-  "Region is required.": "Die Region ist erforderlich.",
   "Review comment is required.": "Der Bewertungskommentar ist erforderlich.",
   "SEO description is required.": "Die SEO-Beschreibung ist erforderlich.",
   "SEO title is required.": "Der SEO-Titel ist erforderlich.",
@@ -1440,7 +1443,6 @@ const de: Record<TranslationKey, string> = {
   "Store description is required.": "Die Shopbeschreibung ist erforderlich.",
   "Store name is required.": "Der Shopname ist erforderlich.",
   "Tax name is required.": "Der Steuername ist erforderlich.",
-  "Tax rate must be between 0 and 1.": "Der Steuersatz muss zwischen 0 und 1 liegen.",
   "Title is required.": "Der Titel ist erforderlich.",
   "Transport method name is required.": "Der Name der Versandmethode ist erforderlich.",
   "Upload an image or enter a valid image URL.": "Laden Sie ein Bild hoch oder geben Sie eine gültige Bild-URL ein.",
@@ -1448,8 +1450,14 @@ const de: Record<TranslationKey, string> = {
   "Use a shorter description.": "Verwenden Sie eine kürzere Beschreibung.",
   "Use a shorter message.": "Verwenden Sie eine kürzere Nachricht.",
   "Use a shorter title.": "Verwenden Sie einen kürzeren Titel.",
-  "Use decimal rates such as 0.08.": "Verwenden Sie Dezimalsätze wie 0.08.",
   "Use lowercase letters, numbers, and dashes.": "Verwenden Sie Kleinbuchstaben, Zahlen und Bindestriche.",
+  "Back to settings": "Zurück zu den Einstellungen",
+  "Search taxes...": "Steuern suchen...",
+  "Search transport methods...": "Versandarten suchen...",
+  "Search payment methods...": "Zahlungsmethoden suchen...",
+  "Rate (%)": "Satz (%)",
+  "Tax rate (%)": "Steuersatz (%)",
+  "Tax rate must be between 0 and 100.": "Der Steuersatz muss zwischen 0 und 100 liegen.",
 };
 
 export const translations: Record<Locale, Record<TranslationKey, string>> = {

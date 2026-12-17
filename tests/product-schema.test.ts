@@ -13,7 +13,7 @@ const validProduct = {
   basePrice: 40,
   discountPrice: 35,
   costPrice: 18,
-  taxRate: 0.08,
+  taxRate: 20,
   imageUrls: "/next.svg",
   variantsText: "Default|HP-100|||10",
   stockQuantity: 10,

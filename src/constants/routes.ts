@@ -24,3 +24,17 @@ export const ADMIN_ROUTES: AdminRoute[] = [
   { label: "Audit Logs", href: "/audit-logs", module: "auditLogs", action: "view", group: "Platform" },
   { label: "Settings", href: "/settings", module: "settings", action: "view", group: "Platform" },
 ];
+
+/** Pages opened from settings; they are not listed in the sidebar. */
+const SETTINGS_ROUTES: AdminRoute[] = [
+  { label: "Taxes", href: "/settings/taxes", module: "taxes", action: "view", group: "Platform" },
+  { label: "Transport methods", href: "/settings/shipping", module: "shipping", action: "view", group: "Platform" },
+  { label: "Payment methods", href: "/settings/payments", module: "payments", action: "view", group: "Platform" },
+];
+
+/** The routes leading to a path, outermost first. */
+export function routeTrail(pathname: string): AdminRoute[] {
+  return [...ADMIN_ROUTES, ...SETTINGS_ROUTES].filter(
+    (route) => pathname === route.href || pathname.startsWith(`${route.href}/`),
+  );
+}

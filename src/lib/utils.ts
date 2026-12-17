@@ -7,11 +7,21 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export function formatCurrency(value: number, currency: string) {
+  // Show cents only when there are any, so 4.99 is not displayed as 5.
+  const hasCents = currency !== "HUF" && Math.round(value * 100) % 100 !== 0;
+  const fractionDigits = hasCents ? 2 : 0;
+
   return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency,
-    maximumFractionDigits: 0,
+    minimumFractionDigits: fractionDigits,
+    maximumFractionDigits: fractionDigits,
   }).format(value);
+}
+
+/** Formats a rate stored as a percentage, e.g. 20 as "20%". */
+export function formatPercent(value: number) {
+  return `${new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(value)}%`;
 }
 
 export function formatDate(value: string) {

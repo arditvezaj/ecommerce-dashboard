@@ -34,6 +34,14 @@ export function SettingsForm({
   useEffect(() => {
     form.reset(settings);
   }, [form, settings]);
+
+  // The select cannot show the saved warehouse until its option exists, so
+  // apply the value again once the warehouses have loaded.
+  useEffect(() => {
+    if (warehouses.length > 0) {
+      form.setValue("defaultWarehouseId", form.getValues("defaultWarehouseId"));
+    }
+  }, [form, warehouses]);
   const { t } = useI18n();
 
   return (
@@ -57,6 +65,7 @@ export function SettingsForm({
         </FormField>
         <FormField label="Default warehouse" htmlFor="defaultWarehouseId" error={form.formState.errors.defaultWarehouseId?.message}>
           <Select id="defaultWarehouseId" {...form.register("defaultWarehouseId")}>
+            <option value="">Select a warehouse.</option>
             {warehouses.map((warehouse) => (
               <option key={warehouse.id} value={warehouse.id}>
                 {warehouse.name}

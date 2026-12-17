@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { ADMIN_ROUTES } from "@/constants/routes";
+import { routeTrail } from "@/constants/routes";
 import { useI18n } from "@/i18n/i18n-provider";
 
 export function PageHeader({
@@ -16,7 +16,7 @@ export function PageHeader({
 }) {
   const { t } = useI18n();
   const pathname = usePathname();
-  const group = ADMIN_ROUTES.find((route) => route.href === pathname)?.group;
+  const group = routeTrail(pathname)[0]?.group;
 
   return (
     <div className="px-4 pt-6 sm:px-8 sm:pt-8">

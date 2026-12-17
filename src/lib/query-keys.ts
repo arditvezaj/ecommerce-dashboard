@@ -59,6 +59,8 @@ export const queryKeys = {
     list: (request: PageRequest<string>) => ["auditLogs", "list", request] as const,
   },
   settings: {
+    all: () => ["settings"] as const,
+    list: (kind: string, request: PageRequest<string>) => ["settings", kind, "list", request] as const,
     overview: () => ["settings", "overview"] as const,
   },
 };

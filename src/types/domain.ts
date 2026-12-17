@@ -260,6 +260,8 @@ export type TaxRule = EntityTimestamps & {
   id: EntityId;
   name: string;
   region: string;
+  country?: string | null;
+  /** Percentage, e.g. 20 for 20%. */
   rate: number;
   active: boolean;
 };

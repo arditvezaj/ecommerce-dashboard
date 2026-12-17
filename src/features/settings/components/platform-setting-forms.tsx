@@ -31,7 +31,7 @@ function ActiveLabel() {
 const taxRuleToValues = (taxRule?: TaxRule): TaxRuleFormValues => ({
   name: taxRule?.name ?? "",
   region: taxRule?.region ?? "",
-  rate: taxRule?.rate ?? 0.08,
+  rate: taxRule?.rate ?? 8,
   active: taxRule?.active ?? true,
 });
 
@@ -98,7 +98,7 @@ export function TaxRuleForm({
         <FormField label="Region" htmlFor="taxRegion" error={form.formState.errors.region?.message}>
           <Input id="taxRegion" {...form.register("region")} />
         </FormField>
-        <FormField label="Rate" htmlFor="taxRateValue" error={form.formState.errors.rate?.message}>
+        <FormField label="Rate (%)" htmlFor="taxRateValue" error={form.formState.errors.rate?.message}>
           <Input id="taxRateValue" type="number" step="0.01" {...form.register("rate", { valueAsNumber: true })} />
         </FormField>
       </div>

@@ -31,13 +31,13 @@ import {
   Warehouse,
   X,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { Dropdown } from "@/components/ui/dropdown";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ADMIN_ROUTES, type AdminRoute } from "@/constants/routes";
+import { ADMIN_ROUTES, routeTrail, type AdminRoute } from "@/constants/routes";
 import { canAccess } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
 import { authService } from "@/services/auth-service";
@@ -352,7 +352,7 @@ function MobileSidebar({ routes }: { routes: readonly AdminRoute[] }) {
 function Breadcrumbs() {
   const pathname = usePathname();
   const { t } = useI18n();
-  const current = ADMIN_ROUTES.find((route) => route.href === pathname);
+  const trail = routeTrail(pathname).filter((route) => route.href !== "/dashboard");
 
   return (
     <nav aria-label={t("Breadcrumb")} className="flex min-w-0 items-center gap-1.5 text-sm">
@@ -362,12 +362,21 @@ function Breadcrumbs() {
       >
         {t("Dashboard")}
       </Link>
-      {current && current.href !== "/dashboard" ? (
-        <>
+      {trail.map((route, index) => (
+        <Fragment key={route.href}>
           <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground/60" />
-          <span className="truncate font-medium text-foreground">{t(current.label)}</span>
-        </>
-      ) : null}
+          {index < trail.length - 1 ? (
+            <Link
+              href={route.href}
+              className="truncate text-muted-foreground transition-colors hover:text-foreground"
+            >
+              {t(route.label)}
+            </Link>
+          ) : (
+            <span className="truncate font-medium text-foreground">{t(route.label)}</span>
+          )}
+        </Fragment>
+      ))}
     </nav>
   );
 }
@@ -529,7 +538,7 @@ function NotificationsMenu({ routes }: { routes: readonly AdminRoute[] }) {
                 </div>
               </Link>
             ))}
-            {pendingReviews.map((review) => (
+            {pendingReviews.slice(0, 3).map((review) => (
               <Link
                 key={review.id}
                 href={reviewsHref}
@@ -551,6 +560,14 @@ function NotificationsMenu({ routes }: { routes: readonly AdminRoute[] }) {
               </p>
             ) : null}
           </div>
+          {routes.some((route) => route.href === "/notifications") ? (
+            <Link
+              href="/notifications"
+              className="mt-1 block rounded-lg px-3 py-2 text-center text-sm font-medium text-primary transition-colors hover:bg-muted"
+            >
+              {t("View all")}
+            </Link>
+          ) : null}
           <div className="mt-1 border-t border-border px-3 py-2 text-xs text-muted-foreground">
             <span className="inline-flex items-center gap-1.5">
               <CheckCircle2 className="h-3.5 w-3.5 text-success" />

@@ -43,6 +43,9 @@ src/
 | `/notifications` | notifications | view |
 | `/audit-logs` | auditLogs | view |
 | `/settings` | settings | view |
+| `/settings/taxes` | taxes | view |
+| `/settings/shipping` | shipping | view |
+| `/settings/payments` | payments | view |
 | `/login` | public | none |
 
 ## Role Permission Matrix

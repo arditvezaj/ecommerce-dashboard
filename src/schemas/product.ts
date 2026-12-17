@@ -16,7 +16,7 @@ export const productFormSchema = z
     basePrice: z.number().positive("Base price must be greater than zero."),
     discountPrice: z.number().nonnegative().optional(),
     costPrice: z.number().nonnegative("Cost price must be zero or greater."),
-    taxRate: z.number().min(0).max(1, "Tax rate must be between 0 and 1."),
+    taxRate: z.number().min(0).max(100, "Tax rate must be between 0 and 100."),
     imageUrls: z.string().min(1, "Add at least one product image URL."),
     variantsText: z.string().optional(),
     stockQuantity: z.number().int().min(0),

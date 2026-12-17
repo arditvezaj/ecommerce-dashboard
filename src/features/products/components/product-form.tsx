@@ -38,7 +38,7 @@ const productToFormValues = (product?: Product): ProductFormValues => ({
   basePrice: product?.basePrice ?? 0,
   discountPrice: product?.discountPrice,
   costPrice: product?.costPrice ?? 0,
-  taxRate: product?.taxRate ?? 0.08,
+  taxRate: product?.taxRate ?? 8,
   imageUrls: product?.images.map((image) => image.url).join("\n") ?? "/next.svg",
   variantsText: product?.variants.map(variantToLine).join("\n") ?? "Default|SKU-DEFAULT|||0",
   stockQuantity: product?.stockQuantity ?? 0,
@@ -211,7 +211,7 @@ export function ProductForm({
         <FormField label="Cost price" htmlFor="costPrice" error={form.formState.errors.costPrice?.message}>
           <Input id="costPrice" type="number" step="0.01" {...form.register("costPrice", { valueAsNumber: true })} />
         </FormField>
-        <FormField label="Tax rate" htmlFor="taxRate" error={form.formState.errors.taxRate?.message}>
+        <FormField label="Tax rate (%)" htmlFor="taxRate" error={form.formState.errors.taxRate?.message}>
           <Input id="taxRate" type="number" step="0.01" {...form.register("taxRate", { valueAsNumber: true })} />
         </FormField>
         <FormField label="Stock quantity" htmlFor="stockQuantity" error={form.formState.errors.stockQuantity?.message}>
