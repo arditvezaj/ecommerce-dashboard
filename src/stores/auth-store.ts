@@ -43,7 +43,7 @@ export const useAuthStore = create<AuthState>()(
       setHasHydrated: (value) => set({ hasHydrated: value }),
     }),
     {
-      name: "asg-auth",
+      name: "ag-market-auth",
       partialize: (state) => ({
         user: state.user,
         accessToken: state.accessToken,

@@ -58,8 +58,8 @@ export function SettingsForm({
         </FormField>
         <FormField label="Currency" htmlFor="defaultCurrency" error={form.formState.errors.defaultCurrency?.message}>
           <Select id="defaultCurrency" {...form.register("defaultCurrency")}>
-            <option value="USD">USD</option>
             <option value="EUR">EUR</option>
+            <option value="USD">USD</option>
             <option value="HUF">HUF</option>
           </Select>
         </FormField>

@@ -35,7 +35,7 @@ export const useUiStore = create<UiState>()(
       sidebarCollapsed: false,
       mobileSidebarOpen: false,
       theme: "system",
-      locale: "en",
+      locale: "sq",
       selectedWarehouseId: "all",
       tablePreferences: {},
       tempFilters: {},
@@ -66,7 +66,7 @@ export const useUiStore = create<UiState>()(
         })),
     }),
     {
-      name: "asg-ui",
+      name: "ag-market-ui",
       partialize: (state) => ({
         sidebarCollapsed: state.sidebarCollapsed,
         theme: state.theme,

@@ -115,7 +115,7 @@ function UserAvatar({ className }: { className?: string }) {
 function BrandMark({ collapsed = false }: { collapsed?: boolean }) {
   const { t } = useI18n();
   const { storeName, storeLogoUrl } = useAppSettings();
-  const brandName = storeName.trim() || "Ecommerce";
+  const brandName = storeName.trim() || "AG Market";
 
   return (
     <Link href="/dashboard" className="flex min-w-0 items-center gap-2.5">
@@ -127,7 +127,7 @@ function BrandMark({ collapsed = false }: { collapsed?: boolean }) {
         ) : (
           <Image
             src="/brand/app-icon.png"
-            alt={t("Ecommerce Admin")}
+            alt="AG Market"
             fill
             sizes="32px"
             className="object-cover"

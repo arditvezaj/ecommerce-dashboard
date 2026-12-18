@@ -17,9 +17,10 @@ import { useAuthStore } from "@/stores/auth-store";
 import { useToastStore } from "@/stores/toast-store";
 
 const demoAccounts = [
-  { label: "Administrator", email: "admin@example.test", role: "Full platform access" },
-  { label: "Manager", email: "manager@example.test", role: "Catalog, orders, and settings" },
-  { label: "Worker", email: "worker@example.test", role: "Inventory and fulfilment" },
+  { label: "Administrator", email: "admin@ag-market.com", role: "Full platform access" },
+  { label: "Manager", email: "manager@ag-market.com", role: "Catalog, orders, and settings" },
+  { label: "Worker", email: "worker@ag-market.com", role: "Inventory and fulfilment" },
+  { label: "Intern", email: "intern@ag-market.com", role: "Orders, products, and stock (read-only)" },
 ];
 
 function Brand() {
@@ -27,10 +28,10 @@ function Brand() {
   return (
     <div className="flex items-center gap-2.5">
       <span className="relative h-9 w-9 overflow-hidden rounded-lg border border-border bg-card">
-        <Image src="/brand/app-icon.png" alt={t("Ecommerce Admin")} fill sizes="36px" className="object-cover" priority />
+        <Image src="/brand/app-icon.png" alt="AG Market" fill sizes="36px" className="object-cover" priority />
       </span>
       <div className="leading-tight">
-        <p className="text-sm font-semibold">Ecommerce Admin</p>
+        <p className="text-sm font-semibold">AG Market</p>
         <p className="text-xs text-muted-foreground">{t("Commerce operations")}</p>
       </div>
     </div>
@@ -46,7 +47,7 @@ export function LoginForm() {
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      email: "admin@example.test",
+      email: "admin@ag-market.com",
       password: "password123",
     },
   });

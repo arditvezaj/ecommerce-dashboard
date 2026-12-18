@@ -1,6 +1,6 @@
-# Ecommerce Dashboard
+# AG Market Admin
 
-Production-oriented Next.js App Router dashboard for e-commerce operations: products, inventory, orders, users, roles, permissions, settings, and supporting commerce modules.
+Production-oriented Next.js App Router dashboard for AG Market operations: products, inventory, orders, users, roles, permissions, settings, and supporting commerce modules.
 
 ## Stack
 
@@ -23,9 +23,10 @@ Open `http://localhost:3000`.
 
 Demo accounts use password `password123`:
 
-- `admin@example.com`
-- `manager@example.com`
-- `worker@example.com`
+- `admin@ag-market.com` (Administrator)
+- `manager@ag-market.com` (Manager)
+- `worker@ag-market.com` (Worker)
+- `intern@ag-market.com` (Intern, read-only orders, products and stock)
 
 ## Scripts
 

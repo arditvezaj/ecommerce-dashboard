@@ -16,12 +16,26 @@ export function useCurrentPermissions() {
   const rolesQuery = useRoles();
 
   return useMemo(() => {
-    if (!user || !rolesQuery.data) {
-      return isAdministratorUser(user) ? administratorPermissions : createEmptyPermissionMap();
+    if (isAdministratorUser(user)) {
+      return administratorPermissions;
     }
+    if (!user) {
+      return createEmptyPermissionMap();
+    }
+    if (rolesQuery.data) {
+      return resolveUserPermissions(user, rolesQuery.data);
+    }
+    // Workers and interns may not read /roles (403): fall back to the built-in
+    // matrix for their role name plus their per-user overrides.
+    return rolesQuery.isError ? resolveUserPermissions(user, []) : createEmptyPermissionMap();
+  }, [rolesQuery.data, rolesQuery.isError, user]);
+}
 
-    return resolveUserPermissions(user, rolesQuery.data);
-  }, [rolesQuery.data, user]);
+/** False while the role list is still loading, so guards don't flash "no access". */
+export function usePermissionsReady() {
+  const user = useAuthStore((state) => state.user);
+  const rolesQuery = useRoles();
+  return isAdministratorUser(user) || Boolean(rolesQuery.data) || rolesQuery.isError;
 }
 
 export function useCan(module: ModuleKey, action: PermissionAction) {

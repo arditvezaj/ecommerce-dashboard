@@ -30,8 +30,12 @@ const withPermissions = (
 const allActions = [...PERMISSION_ACTIONS];
 
 export const ROLE_PERMISSION_MATRIX: Record<RoleName, PermissionMap> = {
+  // Mirrors the backend's INTERN_PERMISSIONS: read-only staff.
   Intern: withPermissions({
     profile: ["view", "update"],
+    products: ["view"],
+    inventory: ["view"],
+    orders: ["view"],
     notifications: ["view", "update"],
   }),
   Worker: withPermissions({
@@ -73,7 +77,7 @@ export const ROLE_PERMISSION_MATRIX: Record<RoleName, PermissionMap> = {
 };
 
 export const ROLE_DESCRIPTIONS: Record<RoleName, string> = {
-  Intern: "Staff account with no access yet; extra permissions are granted per user.",
+  Intern: "Read-only staff: can look up orders, products, and stock. Extra permissions are granted per user.",
   Worker: "Operations staff for inventory, fulfilment, and day-to-day order handling.",
   Manager: "Team lead with approval, export, and cross-module management access.",
   Administrator: "Full platform access, including roles, permission overrides, and settings.",

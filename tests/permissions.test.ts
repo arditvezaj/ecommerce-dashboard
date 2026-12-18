@@ -16,7 +16,7 @@ const role: Role = {
 const user: User = {
   id: "user-1",
   name: "Manager User",
-  email: "manager@example.com",
+  email: "manager@ag-market.com",
   roleId: role.id,
   roleName: role.name,
   accountStatus: "active",

@@ -9,8 +9,8 @@ export const localeOptions: Array<{
   label: string;
   nativeLabel: string;
 }> = [
-  { value: "en", label: "English", nativeLabel: "English" },
   { value: "sq", label: "Albanian", nativeLabel: "Shqip" },
+  { value: "en", label: "English", nativeLabel: "English" },
   { value: "de", label: "German", nativeLabel: "Deutsch" },
 ];
 
@@ -674,7 +674,8 @@ const sq: Record<TranslationKey, string> = {
   "unknown": "i panjohur",
   "Something went wrong.": "Diçka shkoi keq.",
   "Image upload did not return a URL.": "Ngarkimi i imazhit nuk ktheu URL.",
-  "Staff account with no access yet; extra permissions are granted per user.": "Llogari stafi pa qasje ende; lejet shtesë jepen për secilin përdorues.",
+  "Read-only staff: can look up orders, products, and stock. Extra permissions are granted per user.": "Staf vetëm për lexim: mund të shohë porositë, produktet dhe stokun. Lejet shtesë jepen për secilin përdorues.",
+  "Orders, products, and stock (read-only)": "Porositë, produktet dhe stoku (vetëm lexim)",
   "Operations staff for inventory, fulfilment, and day-to-day order handling.": "Staf operacional për inventarin, përmbushjen dhe trajtimin e përditshëm të porosive.",
   "Team lead with approval, export, and cross-module management access.": "Udhëheqës ekipi me qasje për miratim, eksport dhe menaxhim ndërmjet moduleve.",
   "Full platform access, including roles, permission overrides, and settings.": "Qasje e plotë në platformë, përfshirë rolet, mbishkrimet e lejeve dhe cilësimet.",
@@ -1398,7 +1399,8 @@ const de: Record<TranslationKey, string> = {
   "unknown": "unbekannt",
   "Something went wrong.": "Etwas ist schiefgelaufen.",
   "Image upload did not return a URL.": "Der Bild-Upload hat keine URL zurückgegeben.",
-  "Staff account with no access yet; extra permissions are granted per user.": "Mitarbeiterkonto ohne Zugriff; zusätzliche Berechtigungen werden pro Benutzer vergeben.",
+  "Read-only staff: can look up orders, products, and stock. Extra permissions are granted per user.": "Nur-Lese-Mitarbeiter: kann Bestellungen, Produkte und Lagerbestand einsehen. Zusätzliche Berechtigungen werden pro Benutzer vergeben.",
+  "Orders, products, and stock (read-only)": "Bestellungen, Produkte und Lager (nur lesen)",
   "Operations staff for inventory, fulfilment, and day-to-day order handling.": "Betriebspersonal für Lager, Fulfillment und die tägliche Auftragsabwicklung.",
   "Team lead with approval, export, and cross-module management access.": "Teamleitung mit Freigabe-, Export- und modulübergreifendem Verwaltungszugriff.",
   "Full platform access, including roles, permission overrides, and settings.": "Vollständiger Plattformzugriff, einschließlich Rollen, Berechtigungsüberschreibungen und Einstellungen.",

@@ -38,7 +38,7 @@ export const defaultSettings: AppSettings = {
   storeName: "",
   storeDescription: "",
   supportEmail: "",
-  defaultCurrency: "USD",
+  defaultCurrency: "EUR",
   defaultWarehouseId: "",
   orderApprovalThreshold: 0,
   lowStockDigestEnabled: false,

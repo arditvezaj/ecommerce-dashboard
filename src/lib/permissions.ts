@@ -63,7 +63,7 @@ export function normalizePermissionMap(permissionMap: Partial<PermissionMap> | u
 export function isAdministratorUser(user: Pick<User, "email" | "roleName"> | null | undefined) {
   return (
     normalizeRoleName(user?.roleName) === "Administrator" ||
-    user?.email?.trim().toLowerCase() === "admin@example.test"
+    user?.email?.trim().toLowerCase() === "admin@ag-market.com"
   );
 }
 
