@@ -78,7 +78,7 @@ export function LoginForm() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <div className="grid min-h-screen lg:grid-cols-[minmax(0,1fr)_minmax(460px,560px)]">
+      <div className="grid min-h-screen lg:grid-cols-[minmax(0,1fr)_minmax(500px,640px)]">
         <section className="relative hidden overflow-hidden text-white lg:block">
           <Image
             src="/brand/login-operations-photo.png"
@@ -133,7 +133,7 @@ export function LoginForm() {
           <div className="pointer-events-none absolute -bottom-32 -left-16 h-96 w-96 rounded-full bg-emerald-300/20 blur-3xl dark:bg-emerald-500/10" aria-hidden />
           <div className="hero-pattern pointer-events-none absolute inset-0 opacity-60 invert mask-[radial-gradient(ellipse_at_center,black,transparent_70%)] dark:invert-0 dark:opacity-30" aria-hidden />
 
-          <div className="relative w-full max-w-md rounded-3xl border border-border/70 bg-card/80 p-7 shadow-xl shadow-primary/5 backdrop-blur-xl sm:p-9">
+          <div className="relative w-full max-w-lg rounded-3xl border border-border/70 bg-card/80 p-7 shadow-xl shadow-primary/5 backdrop-blur-xl sm:p-9">
             <div className="mb-8 lg:hidden">
               <Brand />
             </div>
@@ -147,7 +147,7 @@ export function LoginForm() {
               <span className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-xs font-medium text-foreground">password123</span>.
             </p>
 
-            <div className="mt-6 grid gap-2" role="radiogroup" aria-label={t("Workspace")}>
+            <div className="mt-6 grid grid-cols-1 gap-2" role="radiogroup" aria-label={t("Workspace")}>
               {demoAccounts.map((account) => {
                 const selected = selectedEmail === account.email;
                 return (
@@ -158,7 +158,7 @@ export function LoginForm() {
                     aria-checked={selected}
                     onClick={() => form.setValue("email", account.email, { shouldDirty: true, shouldValidate: true })}
                     className={cn(
-                      "flex items-center gap-3 rounded-xl border px-3.5 py-3 text-left transition-all",
+                      "flex w-full min-w-0 items-center gap-3 rounded-xl border px-3.5 py-3 text-left transition-all",
                       selected
                         ? "border-primary/50 bg-accent shadow-sm ring-1 ring-primary/20"
                         : "border-border bg-background/60 hover:-translate-y-px hover:border-primary/30 hover:bg-muted/60",

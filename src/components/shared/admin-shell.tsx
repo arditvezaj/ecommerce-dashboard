@@ -115,12 +115,22 @@ function UserAvatar({ className }: { className?: string }) {
 function BrandMark({ collapsed = false }: { collapsed?: boolean }) {
   const { t } = useI18n();
   const { storeName, storeLogoUrl } = useAppSettings();
+  // Until settings arrive we don't know which logo to show; rendering the
+  // fallback first makes it flash before the store's own logo replaces it.
+  const settingsPending = useSettingsOverview().isPending;
   const brandName = storeName.trim() || "AG Market";
 
   return (
     <Link href="/dashboard" className="flex min-w-0 items-center gap-2.5">
-      <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white shadow-[0_0_0_3px_color-mix(in_srgb,var(--sidebar-primary)_25%,transparent)]">
-        {storeLogoUrl ? (
+      <span
+        className={cn(
+          "relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl",
+          // Blend into the sidebar while loading so no white tile flashes.
+          !settingsPending &&
+            "bg-white shadow-[0_0_0_3px_color-mix(in_srgb,var(--sidebar-primary)_25%,transparent)]",
+        )}
+      >
+        {settingsPending ? null : storeLogoUrl ? (
           // Uploaded logos can live on any host, so skip next/image's domain allow-list.
           // eslint-disable-next-line @next/next/no-img-element
           <img src={storeLogoUrl} alt={brandName} className="h-full w-full object-cover" />
