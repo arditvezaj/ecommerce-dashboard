@@ -54,7 +54,7 @@ function ToastItem({ toast }: { toast: ToastMessage }) {
         <div className="min-w-0 flex-1 pt-0.5">
           <p className="text-sm font-semibold leading-5">{t(toast.title)}</p>
           {toast.description ? (
-            <p className="mt-1 text-sm leading-5 text-muted-foreground">
+            <p className="mt-1 whitespace-pre-line text-sm leading-5 text-muted-foreground">
               {t(toast.description)}
             </p>
           ) : null}

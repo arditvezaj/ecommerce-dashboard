@@ -25,8 +25,8 @@ export function useCurrentPermissions() {
     if (rolesQuery.data) {
       return resolveUserPermissions(user, rolesQuery.data);
     }
-    // Workers and interns may not read /roles (403): fall back to the built-in
-    // matrix for their role name plus their per-user overrides.
+    // A 403 arrives as an empty list (see useRoles); any other failure falls back
+    // to the built-in matrix for the role name plus the per-user overrides.
     return rolesQuery.isError ? resolveUserPermissions(user, []) : createEmptyPermissionMap();
   }, [rolesQuery.data, rolesQuery.isError, user]);
 }

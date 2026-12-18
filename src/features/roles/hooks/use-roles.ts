@@ -6,14 +6,34 @@ import { queryKeys } from "@/lib/query-keys";
 import { rolesService, type UpsertRoleInput } from "@/services/roles-service";
 import type { EntityId } from "@/types/domain";
 
+/**
+ * Workers and interns may not read /roles (403). That answer is cached as an
+ * empty list rather than kept as an error: React Query refetches an errored
+ * query on every mount, and every permission check mounts this query, which
+ * flooded the API until its rate limit answered 429. With no roles,
+ * resolveUserPermissions falls back to the built-in matrix for the user's role
+ * name plus their per-user overrides.
+ */
+async function listRolesOrEmptyWhenForbidden() {
+  try {
+    return await rolesService.list();
+  } catch (error) {
+    if (isApiError(error) && error.response.code === "FORBIDDEN") {
+      return [];
+    }
+    throw error;
+  }
+}
+
 export function useRoles() {
   return useQuery({
     queryKey: queryKeys.roles.all(),
-    queryFn: rolesService.list,
+    queryFn: listRolesOrEmptyWhenForbidden,
     staleTime: 1000 * 60 * 5,
-    // Workers and interns get 403 here; retrying only delays their permission fallback.
-    retry: (failureCount, error) =>
-      !(isApiError(error) && error.response.code === "FORBIDDEN") && failureCount < 1,
+    // An answer from the API (403, 429, 500…) won't change on an immediate retry,
+    // so only a network failure is retried; a failed query isn't refetched on mount.
+    retry: (failureCount, error) => !isApiError(error) && failureCount < 1,
+    retryOnMount: false,
   });
 }
 

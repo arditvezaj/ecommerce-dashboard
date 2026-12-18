@@ -95,7 +95,7 @@ export function SettingsPage() {
           icon={Languages}
           tone="sky"
         >
-          <div className="grid gap-3 p-4 md:grid-cols-3">
+          <div className="grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-4">
             {localeOptions.map((option) => {
               const active = locale === option.value;
 

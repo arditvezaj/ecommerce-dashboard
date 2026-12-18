@@ -82,11 +82,14 @@ Errors should follow:
 ```ts
 type ApiErrorResponse = {
   code: "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "VALIDATION_ERROR" | "CONFLICT" | "SERVER_ERROR";
-  message: string;
-  issues?: Array<{ field: string; message: string }>;
+  errorKey?: string; // stable across languages, e.g. "brand.notFound"
+  message: string; // in the dashboard language
+  issues?: string[]; // each one already translated
   requestId?: string;
 };
 ```
+
+The API client sends the dashboard language (`sq`, `en`, `de` or `sr`) as `Accept-Language`, so the backend answers errors and validation messages in it.
 
 Expected NestJS REST endpoints:
 

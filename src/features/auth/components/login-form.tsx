@@ -12,7 +12,7 @@ import { loginSchema, type LoginFormValues } from "@/schemas/auth";
 import { authService } from "@/services/auth-service";
 import { useI18n } from "@/i18n/i18n-provider";
 import { cn } from "@/lib/utils";
-import { getErrorMessage, getErrorRequestId } from "@/lib/errors";
+import { getErrorDescription } from "@/lib/errors";
 import { useAuthStore } from "@/stores/auth-store";
 import { useToastStore } from "@/stores/toast-store";
 
@@ -65,13 +65,10 @@ export function LoginForm() {
       });
       router.replace(searchParams.get("next") || "/dashboard");
     } catch (error) {
-      const requestId = getErrorRequestId(error);
       pushToast({
         tone: "error",
         title: "Sign in failed",
-        description: requestId
-          ? `${getErrorMessage(error)} Request ID: ${requestId}`
-          : getErrorMessage(error),
+        description: getErrorDescription(error),
       });
     }
   });

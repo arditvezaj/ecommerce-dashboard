@@ -4,7 +4,7 @@ import { MutationCache, QueryClient, QueryClientProvider } from "@tanstack/react
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ToastViewport } from "@/components/shared/toast-viewport";
 import { I18nProvider } from "@/i18n/i18n-provider";
-import { getErrorMessage, getErrorRequestId, isApiError } from "@/lib/errors";
+import { getErrorDescription, isApiError } from "@/lib/errors";
 import { authService } from "@/services/auth-service";
 import { useAuthStore } from "@/stores/auth-store";
 import { useToastStore } from "@/stores/toast-store";
@@ -60,13 +60,10 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
       new QueryClient({
         mutationCache: new MutationCache({
           onError: (error) => {
-            const requestId = getErrorRequestId(error);
             useToastStore.getState().pushToast({
               tone: "error",
               title: "Action failed",
-              description: requestId
-                ? `${getErrorMessage(error)} Request ID: ${requestId}`
-                : getErrorMessage(error),
+              description: getErrorDescription(error),
             });
           },
         }),
