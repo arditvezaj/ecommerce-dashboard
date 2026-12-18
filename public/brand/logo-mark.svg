@@ -1,10 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#1C9A7F"/><stop offset="1" stop-color="#0A4F42"/>
-  </linearGradient></defs>
-  <rect width="1024" height="1024" rx="224" fill="url(#bg)"/>
-    <g transform="translate(112.63999999999999 118.63999999999999) scale(0.78)">
-      <path d="M 404 380 V 330 A 108 108 0 0 1 620 330 V 380" stroke="#F2B33D" stroke-width="54" stroke-linecap="round" fill="none"/>
-      <path d="M 300 372 H 724 Q 760 372 764 408 L 790 742 Q 798 846 694 846 H 330 Q 226 846 234 742 L 260 408 Q 264 372 300 372 Z" fill="#FFF8EC"/>
-      <g stroke="#0F6E5C"><path d="M 316 750 L 396 512 L 476 750 M 343 680 L 449 680" stroke-width="56" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M 706 566 A 92 92 0 1 0 733 632 L 652 632" stroke-width="56" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
-    </g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"><defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="0.9" y2="1">
+    <stop offset="0" stop-color="#17927A"/><stop offset="1" stop-color="#083E34"/>
+  </linearGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#FFD27A"/><stop offset="1" stop-color="#D98E1C"/>
+  </linearGradient>
+  <radialGradient id="glow" cx="0.3" cy="0.2" r="0.9">
+    <stop offset="0" stop-color="#ffffff" stop-opacity="0.16"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+  </radialGradient></defs><rect width="1024" height="1024" rx="224" fill="url(#bg)"/><rect width="1024" height="1024" rx="224" fill="url(#glow)"/><g transform="translate(51.19999999999999 51.19999999999999) scale(0.9)"><path d="M 252 202 L 356 202 L 322.4 370 A 63.19999999999999 63.19999999999999 0 0 1 196 370 Z" fill="#FFF6E5"/><path d="M 356 202 L 460 202 L 448.8 370 A 63.20000000000002 63.20000000000002 0 0 1 322.4 370 Z" fill="url(#gold)"/><path d="M 460 202 L 564 202 L 575.2 370 A 63.20000000000002 63.20000000000002 0 0 1 448.8 370 Z" fill="#FFF6E5"/><path d="M 564 202 L 668 202 L 701.6 370 A 63.19999999999999 63.19999999999999 0 0 1 575.2 370 Z" fill="url(#gold)"/><path d="M 668 202 L 772 202 L 828 370 A 63.19999999999999 63.19999999999999 0 0 1 701.6 370 Z" fill="#FFF6E5"/><rect x="222" y="162" width="580" height="48" rx="24" fill="#FFF6E5"/><g transform="translate(129.21499999999997 230.645) scale(0.755)" stroke="#FFF6E5" stroke-width="92" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <circle cx="372" cy="470" r="104"/>
+      <path d="M 476 352 L 476 574"/>
+      <circle cx="642" cy="470" r="104"/>
+      <path d="M 746 352 L 746 600 C 746 742 640 790 512 790 C 420 790 340 760 290 706"/>
+    </g></g></svg>
