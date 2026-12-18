@@ -52,7 +52,7 @@ src/
 
 Actions are `view`, `create`, `update`, `delete`, `approve`, `export`, and `manage`.
 
-- User: view dashboard/products/orders/reviews/notifications/settings, create reviews, update own settings.
+- Intern: staff account with no access yet (own profile and notifications only); grant extra actions through per-user overrides. Store customers (shoppers) are not admin users and use the mobile app.
 - Worker: operational view/update for products, inventory, orders, reviews, notifications, and audit log view.
 - Manager: broad create/update/delete/export for catalog and orders, approval actions, settings update, audit export.
 - Administrator: all actions on all modules.

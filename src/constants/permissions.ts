@@ -30,14 +30,9 @@ const withPermissions = (
 const allActions = [...PERMISSION_ACTIONS];
 
 export const ROLE_PERMISSION_MATRIX: Record<RoleName, PermissionMap> = {
-  User: withPermissions({
-    dashboard: ["view"],
-    profile: ["view"],
-    products: ["view"],
-    orders: ["view"],
-    reviews: ["view", "create"],
-    notifications: ["view"],
-    settings: ["view"],
+  Intern: withPermissions({
+    profile: ["view", "update"],
+    notifications: ["view", "update"],
   }),
   Worker: withPermissions({
     dashboard: ["view"],
@@ -78,7 +73,7 @@ export const ROLE_PERMISSION_MATRIX: Record<RoleName, PermissionMap> = {
 };
 
 export const ROLE_DESCRIPTIONS: Record<RoleName, string> = {
-  User: "Customer-facing account with limited self-service permissions.",
+  Intern: "Staff account with no access yet; extra permissions are granted per user.",
   Worker: "Operations staff for inventory, fulfilment, and day-to-day order handling.",
   Manager: "Team lead with approval, export, and cross-module management access.",
   Administrator: "Full platform access, including roles, permission overrides, and settings.",

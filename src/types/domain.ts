@@ -12,7 +12,7 @@ export type EntityTimestamps = {
   updatedAt: string;
 };
 
-export type RoleName = "User" | "Worker" | "Manager" | "Administrator";
+export type RoleName = "Intern" | "Worker" | "Manager" | "Administrator";
 
 export type Role = EntityTimestamps & {
   id: EntityId;

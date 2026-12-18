@@ -84,7 +84,7 @@ export function normalizeUser(user: ApiUser): User {
     email: user.email ?? "",
     avatarUrl: user.avatarUrl,
     roleId: user.roleId ?? user.role?.id ?? "",
-    roleName: user.roleName ?? user.role?.name ?? "User",
+    roleName: user.roleName ?? user.role?.name ?? "Intern",
     accountStatus: user.accountStatus ?? user.status ?? "active",
     lastLoginAt: user.lastLoginAt,
     customPermissions: normalizePermissionOverrides(user.customPermissions),

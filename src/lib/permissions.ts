@@ -27,7 +27,8 @@ const roleAliases = {
   administrator: "Administrator",
   manager: "Manager",
   worker: "Worker",
-  user: "User",
+  intern: "Intern",
+  user: "Intern",
 } as const;
 
 type MatrixRoleName = keyof typeof ROLE_PERMISSION_MATRIX;

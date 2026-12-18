@@ -24,7 +24,7 @@ const yesterday = "2026-06-24T10:30:00.000Z";
 const lastWeek = "2026-06-18T14:15:00.000Z";
 
 export const roleIds = {
-  user: "role-user",
+  intern: "role-intern",
   worker: "role-worker",
   manager: "role-manager",
   administrator: "role-administrator",
@@ -32,10 +32,10 @@ export const roleIds = {
 
 export const mockRoles: Role[] = [
   {
-    id: roleIds.user,
-    name: "User",
-    description: ROLE_DESCRIPTIONS.User,
-    permissions: ROLE_PERMISSION_MATRIX.User,
+    id: roleIds.intern,
+    name: "Intern",
+    description: ROLE_DESCRIPTIONS.Intern,
+    permissions: ROLE_PERMISSION_MATRIX.Intern,
     system: true,
     createdAt: lastWeek,
     updatedAt: now,
@@ -118,11 +118,11 @@ export const mockUsers: User[] = [
     updatedAt: now,
   },
   {
-    id: "user-customer",
-    name: "Jordan Lee",
-    email: "customer@example.test",
-    roleId: roleIds.user,
-    roleName: "User",
+    id: "user-intern",
+    name: "Support Intern",
+    email: "intern@example.test",
+    roleId: roleIds.intern,
+    roleName: "Intern",
     accountStatus: "suspended",
     lastLoginAt: "2026-06-14T08:00:00.000Z",
     customPermissions: [{ module: "orders", action: "export", effect: "allow" }],
