@@ -301,6 +301,51 @@ export async function requestFormData<TResponse>({
   return parseJsonResponse<TResponse>(response);
 }
 
+export type FileDownload = {
+  blob: Blob;
+  /** From the server's Content-Disposition header; null when it sent none. */
+  filename: string | null;
+};
+
+/** File name from a Content-Disposition header (`filename*=` preferred over `filename=`). */
+export function filenameFromContentDisposition(header: string | null): string | null {
+  if (!header) {
+    return null;
+  }
+
+  const encoded = /filename\*\s*=\s*(?:UTF-8|utf-8)''([^;]+)/.exec(header);
+  if (encoded) {
+    try {
+      return decodeURIComponent(encoded[1].trim());
+    } catch {
+      // Malformed encoding: fall through to the plain parameter.
+    }
+  }
+
+  const plain = /filename\s*=\s*(?:"([^"]*)"|([^;]+))/.exec(header);
+  const name = (plain?.[1] ?? plain?.[2])?.trim();
+  return name || null;
+}
+
+/** Authenticated GET of a binary file (e.g. an invoice PDF), with the usual token refresh. */
+export async function requestFile({
+  path,
+  query,
+  auth = true,
+  retryOnUnauthorized = true,
+}: Omit<RequestOptions<never>, "method" | "body">): Promise<FileDownload> {
+  const response = await fetchWithRefresh(path, { method: "GET" }, query, auth, retryOnUnauthorized);
+
+  if (!response.ok) {
+    throw await toApiError(response);
+  }
+
+  return {
+    blob: await response.blob(),
+    filename: filenameFromContentDisposition(response.headers.get("content-disposition")),
+  };
+}
+
 export function collectionData<TItem>(
   response: PaginatedResponse<TItem> | TItem[],
 ): TItem[] {

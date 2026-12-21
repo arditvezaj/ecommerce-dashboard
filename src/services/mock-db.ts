@@ -404,7 +404,15 @@ export const mockOrders: Order[] = [
   {
     id: "order-1024",
     orderNumber: "ORD-1024",
+    customerId: "cust-1",
     customer: { id: "cust-1", name: "Liridona Krasniqi", email: "customer@ag-market.com" },
+    paymentMethodId: "pay-card",
+    refundRequest: {
+      requestedAt: now,
+      reason: "Klienti ktheu xhaketën me defekt në zinxhir.",
+      requestedById: "user-worker",
+    },
+    invoice: { number: "INV-000024", issuedAt: lastWeek },
     items: [
       {
         id: "order-1024-1",
@@ -452,7 +460,11 @@ export const mockOrders: Order[] = [
   {
     id: "order-1023",
     orderNumber: "ORD-1023",
+    customerId: "cust-2",
     customer: { id: "cust-2", name: "Drilon Kelmendi", email: "drilon.kelmendi@ag-market.com" },
+    paymentMethodId: "pay-cod",
+    refundRequest: null,
+    invoice: { number: "INV-000023", issuedAt: lastWeek },
     items: [
       {
         id: "order-1023-1",
@@ -491,7 +503,12 @@ export const mockOrders: Order[] = [
   {
     id: "order-1022",
     orderNumber: "ORD-1022",
-    customer: { id: "cust-3", name: "Teuta Hyseni", email: "teuta.hyseni@ag-market.com" },
+    // Guest order: no customer account, contact details come from checkout.
+    customerId: null,
+    customer: { id: "", name: "Teuta Hyseni", email: "teuta.hyseni@ag-market.com" },
+    paymentMethodId: null,
+    refundRequest: null,
+    invoice: null,
     items: [
       {
         id: "order-1022-1",
@@ -518,6 +535,8 @@ export const mockOrders: Order[] = [
       region: "Tiranë",
       postalCode: "1001",
       country: "AL",
+      phone: "+355 69 123 4567",
+      email: "teuta.hyseni@ag-market.com",
     },
     internalNotes: "Në pritje të konfirmimit të pagesës.",
     timeline: [{ id: "tl-5", label: "Porosia u bë", description: "Pagesa në pritje.", happenedAt: now }],

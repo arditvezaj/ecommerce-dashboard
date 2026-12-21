@@ -37,6 +37,15 @@ export const usersService = {
     return normalizeUserPage(response);
   },
 
+  /** One staff member (users:view), e.g. to name who asked for a refund. */
+  async detail(userId: EntityId): Promise<User> {
+    const response = await requestJson<ApiUser>({
+      path: `/users/${encodeURIComponent(userId)}`,
+    });
+
+    return normalizeUser(response);
+  },
+
   async create(input: UpsertUserInput): Promise<User> {
     const user = await requestJson<ApiUser, UpsertUserInput>({
       method: "POST",

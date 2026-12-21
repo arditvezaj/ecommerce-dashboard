@@ -27,11 +27,14 @@ export const queryKeys = {
   orders: {
     lists: () => ["orders", "list"] as const,
     list: (request: PageRequest<string>) => ["orders", "list", request] as const,
+    /** Under "list", so every order change that refreshes lists refreshes the count too. */
+    refundRequestCount: () => ["orders", "list", "refundRequestCount"] as const,
     detail: (id: string) => ["orders", "detail", id] as const,
   },
   users: {
     lists: () => ["users", "list"] as const,
     list: (request: PageRequest<string>) => ["users", "list", request] as const,
+    detail: (id: string) => ["users", "detail", id] as const,
   },
   customers: {
     all: () => ["customers"] as const,

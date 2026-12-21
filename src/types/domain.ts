@@ -154,9 +154,11 @@ export type PaymentStatus = "pending" | "paid" | "failed" | "refunded";
 export type FulfillmentStatus = "unfulfilled" | "partial" | "fulfilled";
 
 export type CustomerSummary = {
+  /** Empty for guest orders: the API fills name and email from the shipping address. */
   id: EntityId;
   name: string;
   email: string;
+  phone?: string;
 };
 
 export type Customer = EntityTimestamps & {
@@ -214,10 +216,29 @@ export type ShippingAddress = {
   region: string;
   postalCode: string;
   country: string;
+  phone?: string;
+  /** Stored on guest orders, which have no customer account. */
+  email?: string;
+};
+
+/** Open request from a staff member (mobile app) for a manager to refund the order. */
+export type OrderRefundRequest = {
+  requestedAt: string;
+  reason: string;
+  /** Staff user who asked; the API returns the id only. */
+  requestedById: EntityId | null;
+};
+
+/** The invoice issued with the order; GET /orders/:id/invoice downloads its PDF. */
+export type OrderInvoice = {
+  number: string;
+  issuedAt: string;
 };
 
 export type OrderTimelineEvent = {
   id: EntityId;
+  /** Raw event status from the API, e.g. "SHIPPED", "PAID", "PAYMENT_FAILED". */
+  status?: string;
   label: string;
   description: string;
   happenedAt: string;
@@ -226,7 +247,20 @@ export type OrderTimelineEvent = {
 export type Order = EntityTimestamps & {
   id: EntityId;
   orderNumber: string;
+  /** Null for guest orders (no customer account). */
+  customerId: EntityId | null;
   customer: CustomerSummary;
+  paymentMethodId: EntityId | null;
+  /** True for guest-checkout orders not (yet) attached to a customer account. */
+  guest?: boolean;
+  /** "stripe" for card payments made in the app; null for offline methods (cash on delivery...). */
+  paymentProvider?: string | null;
+  /** When the card payment was received. */
+  paidAt?: string | null;
+  /** An unpaid card order is cancelled automatically at this time. */
+  paymentDueAt?: string | null;
+  refundRequest: OrderRefundRequest | null;
+  invoice: OrderInvoice | null;
   items: OrderItem[];
   paymentStatus: PaymentStatus;
   fulfillmentStatus: FulfillmentStatus;

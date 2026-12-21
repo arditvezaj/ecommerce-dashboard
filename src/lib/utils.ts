@@ -58,7 +58,11 @@ export function clamp(value: number, minimum: number, maximum: number) {
 }
 
 export function downloadTextFile(filename: string, content: string, mimeType = "text/plain") {
-  const blob = new Blob([content], { type: mimeType });
+  downloadBlob(filename, new Blob([content], { type: mimeType }));
+}
+
+/** Saves a blob through a temporary link, e.g. a PDF fetched with the auth header. */
+export function downloadBlob(filename: string, blob: Blob) {
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a");
 
