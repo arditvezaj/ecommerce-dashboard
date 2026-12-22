@@ -6,6 +6,7 @@ import {
   Monitor,
   Moon,
   Languages,
+  ScrollText,
   Settings2,
   Star,
   Sun,
@@ -22,6 +23,7 @@ import { StatusBadge } from "@/components/shared/status-badge";
 import { ListPreview } from "@/features/settings/components/list-preview";
 import { PlatformManagementPanels } from "@/features/settings/components/platform-management-panels";
 import { SettingsForm } from "@/features/settings/components/settings-form";
+import { StoreRulesForm } from "@/features/settings/components/store-rules-form";
 import { useSettingsMutations, useSettingsOverview } from "@/features/settings/hooks/use-settings-overview";
 import { useWarehouses } from "@/features/inventory/hooks/use-inventory";
 import { useI18n } from "@/i18n/i18n-provider";
@@ -170,6 +172,25 @@ export function SettingsPage() {
                 </PermissionGate>
               </div>
             </SectionPanel>
+            <PermissionGate module="settings" action="update">
+              <SectionPanel
+                title="Taxes, returns and loyalty"
+                description="Rules the shop applies to every order."
+                icon={ScrollText}
+                tone="indigo"
+              >
+                <div className="p-4">
+                  <StoreRulesForm
+                    settings={overviewQuery.data.settings}
+                    pending={mutations.updateSettings.isPending}
+                    onSubmit={async (values) => {
+                      await mutations.updateSettings.mutateAsync(values);
+                      pushToast({ tone: "success", title: "Settings saved" });
+                    }}
+                  />
+                </div>
+              </SectionPanel>
+            </PermissionGate>
             <PlatformManagementPanels
               coupons={overviewQuery.data.coupons}
               taxRules={overviewQuery.data.taxRules}

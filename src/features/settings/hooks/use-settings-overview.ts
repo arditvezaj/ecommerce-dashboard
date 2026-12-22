@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useCan } from "@/features/auth/hooks/use-current-permissions";
 import { queryKeys } from "@/lib/query-keys";
 import {
   settingsService,
@@ -10,14 +11,18 @@ import {
   type TaxRuleSortField,
   type UpsertPaymentMethodInput,
   type UpsertShippingMethodInput,
+  type UpsertShippingZoneInput,
   type UpsertTaxRuleInput,
 } from "@/services/settings-service";
 import type { AppSettings } from "@/types/domain";
 
+/** Stays without data for users who may not read the settings; screens then use the defaults. */
 export function useSettingsOverview() {
+  const canView = useCan("settings", "view");
   return useQuery({
     queryKey: queryKeys.settings.overview(),
     queryFn: settingsService.overview,
+    enabled: canView,
   });
 }
 
@@ -40,6 +45,27 @@ export function usePaymentMethods(request: PlatformListRequest<PaymentMethodSort
     queryKey: queryKeys.settings.list("payments", request),
     queryFn: () => settingsService.listPaymentMethods(request),
   });
+}
+
+export function useShippingZones() {
+  return useQuery({
+    queryKey: queryKeys.settings.shippingZones(),
+    queryFn: settingsService.listShippingZones,
+  });
+}
+
+export function useShippingZoneMutations() {
+  const queryClient = useQueryClient();
+  const onSuccess = () => queryClient.invalidateQueries({ queryKey: queryKeys.settings.shippingZones() });
+
+  return {
+    save: useMutation({
+      mutationFn: ({ id, input }: { id?: string; input: UpsertShippingZoneInput }) =>
+        id ? settingsService.updateShippingZone(id, input) : settingsService.createShippingZone(input),
+      onSuccess,
+    }),
+    remove: useMutation({ mutationFn: (id: string) => settingsService.deleteShippingZone(id), onSuccess }),
+  };
 }
 
 export function useSettingsMutations() {

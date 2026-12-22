@@ -6,7 +6,9 @@ import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { CountrySelect } from "@/components/shared/country-select";
 import { FormField } from "@/components/shared/form-field";
+import { TaxClassInput } from "@/components/shared/tax-class-input";
 import {
   paymentMethodFormSchema,
   shippingMethodFormSchema,
@@ -31,6 +33,8 @@ function ActiveLabel() {
 const taxRuleToValues = (taxRule?: TaxRule): TaxRuleFormValues => ({
   name: taxRule?.name ?? "",
   region: taxRule?.region ?? "",
+  country: taxRule?.country ?? "",
+  taxClass: taxRule?.taxClass ?? "standard",
   rate: taxRule?.rate ?? 8,
   active: taxRule?.active ?? true,
 });
@@ -90,10 +94,24 @@ export function TaxRuleForm({
   }, [form, taxRule]);
 
   return (
-    <form className="space-y-5" onSubmit={form.handleSubmit(onSubmit)}>
+    <form
+      className="space-y-5"
+      onSubmit={form.handleSubmit((values) => onSubmit({ ...values, country: values.country || null }))}
+    >
       <div className="grid gap-4 md:grid-cols-2">
         <FormField label="Name" htmlFor="taxName" error={form.formState.errors.name?.message}>
           <Input id="taxName" {...form.register("name")} />
+        </FormField>
+        <FormField label="Country" htmlFor="taxCountry" error={form.formState.errors.country?.message}>
+          <CountrySelect
+            id="taxCountry"
+            current={taxRule?.country ?? undefined}
+            emptyLabel="No country"
+            {...form.register("country")}
+          />
+        </FormField>
+        <FormField label="Tax class" htmlFor="taxRuleClass" error={form.formState.errors.taxClass?.message}>
+          <TaxClassInput id="taxRuleClass" {...form.register("taxClass")} />
         </FormField>
         <FormField label="Region" htmlFor="taxRegion" error={form.formState.errors.region?.message}>
           <Input id="taxRegion" {...form.register("region")} />

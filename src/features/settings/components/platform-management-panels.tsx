@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
+import { LinkButton } from "@/components/shared/link-button";
 import { PermissionGate } from "@/components/shared/permission-gate";
 import { SectionPanel, VisualRow } from "@/components/shared/section-panel";
 import { StatusBadge } from "@/components/shared/status-badge";
@@ -19,6 +20,7 @@ import {
 import { useSettingsMutations } from "@/features/settings/hooks/use-settings-overview";
 import { useI18n } from "@/i18n/i18n-provider";
 import { useCurrencyFormatter } from "@/features/settings/hooks/use-app-settings";
+import { countryName } from "@/lib/countries";
 import { formatPercent } from "@/lib/utils";
 import type { UpsertDealInput } from "@/services/deals-service";
 import type {
@@ -57,7 +59,7 @@ export function PlatformManagementPanels({
   const dealMutations = useDealMutations();
   const settingsMutations = useSettingsMutations();
   const pushToast = useToastStore((state) => state.pushToast);
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const formatCurrency = useCurrencyFormatter();
 
   const closeDialog = () => {
@@ -171,9 +173,9 @@ export function PlatformManagementPanels({
                   tone="rose"
                   title={coupon.name}
                   description={`${coupon.code} / ${
-                    coupon.type === "percentage"
-                      ? `${coupon.value}% ${t("off")}`
-                      : `${formatCurrency(coupon.value)} ${t("off")}`
+                    coupon.type === "free_shipping"
+                      ? t("Free delivery")
+                      : `${coupon.type === "percentage" ? `${coupon.value}%` : formatCurrency(coupon.value)} ${t("off")}`
                   } / ${coupon.usageCount} ${t("uses")}`}
                   meta={<StatusBadge value={coupon.active ? "active" : "inactive"} />}
                   action={
@@ -237,7 +239,7 @@ export function PlatformManagementPanels({
                   icon={Percent}
                   tone="amber"
                   title={tax.name}
-                  description={[tax.region || tax.country, `${formatPercent(tax.rate)} ${t("rate")}`]
+                  description={[tax.country ? countryName(tax.country, locale) : tax.region, tax.taxClass, `${formatPercent(tax.rate)} ${t("rate")}`]
                     .filter(Boolean)
                     .join(" / ")}
                   meta={<StatusBadge value={tax.active ? "active" : "inactive"} />}
@@ -284,12 +286,15 @@ export function PlatformManagementPanels({
             icon={Truck}
             tone="sky"
             action={
-              <PermissionGate module="shipping" action="create">
-                <Button type="button" size="sm" onClick={() => setOpenDialog("shipping")}>
-                  <Plus className="h-4 w-4" />
-                  New transport
-                </Button>
-              </PermissionGate>
+              <div className="flex flex-wrap gap-2">
+                <LinkButton href="/settings/shipping-zones">{t("Shipping zones")}</LinkButton>
+                <PermissionGate module="shipping" action="create">
+                  <Button type="button" size="sm" onClick={() => setOpenDialog("shipping")}>
+                    <Plus className="h-4 w-4" />
+                    New transport
+                  </Button>
+                </PermissionGate>
+              </div>
             }
           >
             <ListPreview

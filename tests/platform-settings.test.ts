@@ -6,7 +6,7 @@ import { platformListQuery } from "@/services/settings-service";
 
 describe("platform settings", () => {
   it("accepts percentage tax rates without a region", () => {
-    const rule = { name: "Hungary standard VAT", region: "", rate: 27, active: true };
+    const rule = { name: "Hungary standard VAT", region: "", country: "HU", taxClass: "standard", rate: 27, active: true };
 
     expect(taxRuleFormSchema.safeParse(rule).success).toBe(true);
     expect(taxRuleFormSchema.safeParse({ ...rule, rate: 101 }).success).toBe(false);

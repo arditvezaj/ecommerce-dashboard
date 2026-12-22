@@ -32,7 +32,7 @@ export function SettingsForm({
   const storeLogoUrl = useWatch({ control: form.control, name: "storeLogoUrl" });
 
   useEffect(() => {
-    form.reset(settings);
+    form.reset(settings, { keepDirtyValues: true });
   }, [form, settings]);
 
   // The select cannot show the saved warehouse until its option exists, so
@@ -44,8 +44,13 @@ export function SettingsForm({
   }, [form, warehouses]);
   const { t } = useI18n();
 
+  const save = form.handleSubmit(async (values) => {
+    await onSubmit({ ...settings, ...values });
+    form.reset(values);
+  });
+
   return (
-    <form className="space-y-4" onSubmit={form.handleSubmit(onSubmit)}>
+    <form className="space-y-4" onSubmit={save}>
       <div className="grid gap-4 md:grid-cols-2">
         <FormField label="Store name" htmlFor="storeName" error={form.formState.errors.storeName?.message}>
           <Input id="storeName" {...form.register("storeName")} />

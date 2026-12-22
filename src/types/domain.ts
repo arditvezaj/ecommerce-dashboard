@@ -533,6 +533,16 @@ export type AppSettings = {
   defaultWarehouseId: EntityId;
   orderApprovalThreshold: number;
   lowStockDigestEnabled: boolean;
+  /** PRODUCT: each product's own rate. DESTINATION: the tax rules of the delivery country. */
+  taxMode: "PRODUCT" | "DESTINATION";
+  /** Days after delivery a return can be requested; 0 turns returns off. */
+  returnWindowDays: number;
+  abandonedCartEnabled: boolean;
+  abandonedCartHours: number;
+  loyaltyEnabled: boolean;
+  loyaltyPointsPerUnit: number;
+  loyaltyPointValue: number;
+  referralPoints: number;
 };
 
 export type DashboardMetrics = {

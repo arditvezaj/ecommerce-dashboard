@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { DataTableColumn } from "@/components/shared/data-table";
+import { LinkButton } from "@/components/shared/link-button";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { PlatformListPage } from "@/features/settings/components/platform-list-page";
 import {
@@ -16,6 +17,8 @@ import {
   useShippingMethods,
   useTaxRules,
 } from "@/features/settings/hooks/use-settings-overview";
+import { useI18n } from "@/i18n/i18n-provider";
+import { countryName } from "@/lib/countries";
 import { formatDate, formatPercent } from "@/lib/utils";
 import type {
   PaymentMethodSortField,
@@ -55,9 +58,16 @@ const trailingColumns: DataTableColumn<{ active: boolean; updatedAt: string }, "
   },
 ];
 
+function CountryLabel({ code }: { code: string }) {
+  const { locale } = useI18n();
+  return <>{countryName(code, locale)}</>;
+}
+
 const taxColumns: DataTableColumn<TaxRule, TaxRuleSortField>[] = [
   nameColumn,
-  { id: "region", header: "Region", sortable: "region", cell: (tax) => tax.region || tax.country || "-" },
+  { id: "country", header: "Country", cell: (tax) => (tax.country ? <CountryLabel code={tax.country} /> : "-") },
+  { id: "region", header: "Region", sortable: "region", cell: (tax) => tax.region || "-" },
+  { id: "taxClass", header: "Tax class", cell: (tax) => tax.taxClass ?? "standard" },
   { id: "rate", header: "Rate", sortable: "rate", cell: (tax) => formatPercent(tax.rate) },
   ...trailingColumns,
 ];
@@ -106,6 +116,7 @@ export function ShippingMethodsPage() {
   const [request, setRequest] = useState<PlatformListRequest<ShippingMethodSortField>>(initialRequest);
   const query = useShippingMethods(request);
   const { createShippingMethod, updateShippingMethod, deleteShippingMethod } = useSettingsMutations();
+  const { t } = useI18n();
   const formatCurrency = useCurrencyFormatter();
 
   const columns: DataTableColumn<ShippingMethod, ShippingMethodSortField>[] = [
@@ -134,6 +145,7 @@ export function ShippingMethodsPage() {
         created: "Transport method created",
         updated: "Transport method updated",
       }}
+      actions={<LinkButton href="/settings/shipping-zones">{t("Shipping zones")}</LinkButton>}
       columns={columns}
       request={request}
       onRequestChange={setRequest}

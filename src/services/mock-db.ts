@@ -237,7 +237,7 @@ export const mockProducts: Product[] = [
     taxRate: 0.18,
     images: [{ id: "img-hoodie", url: photo("ag-hoodie-001-0"), alt: "Duks me kapuç AG Market" }],
     variants: [
-      { id: "var-hoodie-black", name: "E zezë", sku: "AG-HOODIE-001-E-ZEZE", color: "E zezë", stockQuantity: 18 },
+      { id: "var-hoodie-black", name: "E zezë", sku: "AG-HOODIE-001-E-ZEZE", color: "E zezë", stockQuantity: 18, price: null, barcode: "5300000000017" },
       { id: "var-hoodie-grey", name: "Gri e çelët", sku: "AG-HOODIE-001-GRI-E-CELET", color: "Gri e çelët", stockQuantity: 7 },
     ],
     stockQuantity: 25,
@@ -737,6 +737,14 @@ export const mockSettings: AppSettings = {
   defaultWarehouseId: "wh-main",
   orderApprovalThreshold: 500,
   lowStockDigestEnabled: true,
+  taxMode: "PRODUCT",
+  returnWindowDays: 14,
+  abandonedCartEnabled: true,
+  abandonedCartHours: 24,
+  loyaltyEnabled: true,
+  loyaltyPointsPerUnit: 1,
+  loyaltyPointValue: 0.01,
+  referralPoints: 100,
 };
 
 export const mockDb = {

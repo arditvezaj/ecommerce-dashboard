@@ -7,12 +7,18 @@ import type {
   PaymentMethod,
   Review,
   ShippingMethod,
+  ShippingRate,
+  ShippingZone,
   TaxRule,
   NotificationItem,
 } from "@/types/domain";
 
 export type UpsertTaxRuleInput = Omit<TaxRule, "id" | "createdAt" | "updatedAt">;
 export type UpsertShippingMethodInput = Omit<ShippingMethod, "id" | "createdAt" | "updatedAt">;
+/** The rates replace all current ones. */
+export type UpsertShippingZoneInput = Pick<ShippingZone, "name" | "countries" | "cities" | "active"> & {
+  rates: Array<Omit<ShippingRate, "id" | "shippingMethodName">>;
+};
 export type UpsertPaymentMethodInput = Omit<PaymentMethod, "id" | "createdAt" | "updatedAt">;
 
 export type TaxRuleSortField = "name" | "region" | "rate" | "active" | "updatedAt";
@@ -42,6 +48,14 @@ export const defaultSettings: AppSettings = {
   defaultWarehouseId: "",
   orderApprovalThreshold: 0,
   lowStockDigestEnabled: false,
+  taxMode: "PRODUCT",
+  returnWindowDays: 14,
+  abandonedCartEnabled: false,
+  abandonedCartHours: 24,
+  loyaltyEnabled: false,
+  loyaltyPointsPerUnit: 1,
+  loyaltyPointValue: 0.01,
+  referralPoints: 0,
 };
 
 function normalizeSettingsOverview(overview: Partial<SettingsOverview>): SettingsOverview {
@@ -147,6 +161,30 @@ export const settingsService = {
     });
 
     return asBulkActionResult(response, [methodId]);
+  },
+
+  async listShippingZones(): Promise<ShippingZone[]> {
+    return requestJson<ShippingZone[]>({ path: "/shipping-zones" });
+  },
+
+  async createShippingZone(input: UpsertShippingZoneInput): Promise<ShippingZone> {
+    return requestJson<ShippingZone, UpsertShippingZoneInput>({
+      method: "POST",
+      path: "/shipping-zones",
+      body: input,
+    });
+  },
+
+  async updateShippingZone(zoneId: string, input: UpsertShippingZoneInput): Promise<ShippingZone> {
+    return requestJson<ShippingZone, UpsertShippingZoneInput>({
+      method: "PATCH",
+      path: `/shipping-zones/${encodeURIComponent(zoneId)}`,
+      body: input,
+    });
+  },
+
+  async deleteShippingZone(zoneId: string): Promise<void> {
+    await requestJson<unknown>({ method: "DELETE", path: `/shipping-zones/${encodeURIComponent(zoneId)}` });
   },
 
   async listPaymentMethods(request: PlatformListRequest<PaymentMethodSortField>): Promise<PaginatedResponse<PaymentMethod>> {
