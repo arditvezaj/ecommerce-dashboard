@@ -1,5 +1,7 @@
 # Ecommerce Dashboard
 
+[![CI](https://github.com/arditvezaj/ecommerce-dashboard/actions/workflows/ci.yml/badge.svg)](https://github.com/arditvezaj/ecommerce-dashboard/actions/workflows/ci.yml)
+
 Production-oriented Next.js App Router dashboard for e-commerce operations: products, inventory, orders, users, roles, permissions, settings, and supporting commerce modules.
 
 ## Stack
