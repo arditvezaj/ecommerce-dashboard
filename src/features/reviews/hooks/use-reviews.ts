@@ -39,6 +39,10 @@ export function useReviewMutations() {
         reviewsService.setStatus(reviewId, status),
       onSuccess: invalidate,
     }),
+    replyToReview: useMutation({
+      mutationFn: ({ reviewId, reply }: { reviewId: EntityId; reply: string }) => reviewsService.reply(reviewId, reply),
+      onSuccess: invalidate,
+    }),
     bulkSetReviewStatus: useMutation({
       mutationFn: ({ reviewIds, status }: { reviewIds: readonly EntityId[]; status: ReviewStatus }) =>
         reviewsService.bulkSetStatus(reviewIds, status),

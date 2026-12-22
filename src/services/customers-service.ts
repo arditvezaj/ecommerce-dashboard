@@ -5,7 +5,7 @@ import {
   requestJson,
 } from "@/services/api-client";
 import type { CsvExportResponse, PaginatedResponse } from "@/types/api";
-import type { AccountStatus, Customer, CustomerDetail, EntityId } from "@/types/domain";
+import type { AccountStatus, Customer, CustomerDetail, CustomerPoints, EntityId } from "@/types/domain";
 
 export type CustomerSortField =
   | "name"
@@ -55,6 +55,19 @@ export const customersService = {
       method: "PATCH",
       path: `/customers/${encodeURIComponent(customerId)}/status`,
       body: { accountStatus },
+    });
+  },
+
+  async points(customerId: EntityId): Promise<CustomerPoints> {
+    return requestJson<CustomerPoints>({ path: `/customers/${encodeURIComponent(customerId)}/points` });
+  },
+
+  /** Adds points, or takes them away when negative. */
+  async adjustPoints(customerId: EntityId, input: { points: number; note: string }): Promise<CustomerPoints> {
+    return requestJson<CustomerPoints, { points: number; note: string }>({
+      method: "POST",
+      path: `/customers/${encodeURIComponent(customerId)}/points`,
+      body: input,
     });
   },
 

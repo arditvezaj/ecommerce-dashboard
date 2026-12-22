@@ -423,14 +423,20 @@ export type Coupon = EntityTimestamps & {
   name: string;
   code: string;
   description: string;
-  type: "percentage" | "fixed";
+  type: "percentage" | "fixed" | "free_shipping";
   value: number;
   active: boolean;
   usageCount: number;
-  usageLimit?: number;
-  minimumOrderValue?: number;
-  startsAt?: string;
-  endsAt?: string;
+  usageLimit?: number | null;
+  minimumOrderValue?: number | null;
+  /** Uses per customer (or guest email). */
+  perCustomerLimit?: number | null;
+  firstOrderOnly?: boolean;
+  /** Discount only these products and categories; both empty = everything. */
+  productIds?: EntityId[];
+  categoryIds?: EntityId[];
+  startsAt?: string | null;
+  endsAt?: string | null;
 };
 
 export type GiftCard = EntityTimestamps & {

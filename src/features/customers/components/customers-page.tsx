@@ -25,6 +25,7 @@ import { PermissionGate } from "@/components/shared/permission-gate";
 import { RouteGuard } from "@/components/shared/route-guard";
 import { MetricChip, SectionPanel, VisualRow } from "@/components/shared/section-panel";
 import { StatusBadge } from "@/components/shared/status-badge";
+import { CustomerPointsPanel } from "@/features/customers/components/customer-points-panel";
 import { CustomerForm } from "@/features/customers/components/customer-form";
 import {
   useCustomerDetail,
@@ -286,6 +287,7 @@ export function CustomersPage() {
                 />
               </div>
             </SectionPanel>
+            <CustomerPointsPanel key={detail.id} customerId={detail.id} />
             <SectionPanel title="Addresses" icon={MapPin} tone="amber">
               <div className="grid gap-3 p-4">
                 {detail.addresses.map((address) => (
