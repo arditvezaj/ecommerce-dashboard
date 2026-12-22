@@ -7,6 +7,7 @@ import {
   isAwaitingCardPayment,
   isCardPaidOrder,
   isGuestOrder,
+  isPaidOrder,
   timelineLabel,
 } from "@/lib/order-actions";
 import { resolveUserPermissions } from "@/lib/permissions";
@@ -199,5 +200,22 @@ describe("guest flag and card payments", () => {
     expect(timelineLabel({ status: "PAYMENT_FAILED", label: "Payment Failed" })).toBe("Payment failed");
     expect(timelineLabel({ status: "paid", label: "Paid" })).toBe("Payment received");
     expect(timelineLabel({ status: "shipped", label: "Shipped" })).toBe("Shipped");
+  });
+});
+
+describe("partially refunded orders", () => {
+  const permissions = permissionsFor("Manager");
+  const order = { status: "delivered", refundRequest: null, paymentStatus: "partially_refunded", total: 50 } as const;
+
+  it("are still paid and can be refunded further", () => {
+    expect(isPaidOrder(order)).toBe(true);
+    expect(isCardPaidOrder({ ...order, paymentProvider: "stripe" })).toBe(true);
+    expect(getOrderActions(permissions, order).canRefund).toBe(true);
+  });
+
+  it("are refunded instead of cancelled when paid offline", () => {
+    const actions = getOrderActions(permissions, { ...order, status: "processing" });
+    expect(actions.canCancel).toBe(false);
+    expect(getOrderActions(permissions, { ...order, status: "processing", paymentProvider: "stripe" }).canCancel).toBe(true);
   });
 });

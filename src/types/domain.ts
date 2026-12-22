@@ -174,7 +174,13 @@ export type StockMovement = {
   happenedAt: string;
 };
 
-export type OrderStatus = "pending" | "delivered" | "cancelled" | "refunded";
+export type OrderStatus =
+  | "pending"
+  | "processing"
+  | "shipped"
+  | "delivered"
+  | "cancelled"
+  | "refunded";
 
 export type PaymentStatus = "pending" | "paid" | "failed" | "refunded" | "partially_refunded";
 export type FulfillmentStatus = "unfulfilled" | "partial" | "fulfilled";

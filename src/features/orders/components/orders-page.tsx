@@ -1,76 +1,34 @@
 "use client";
 
-import {
-  ClipboardCheck,
-  Eye,
-  FileDown,
-  Mail,
-  MapPin,
-  MessageSquareWarning,
-  NotebookText,
-  PackageCheck,
-  Phone,
-  ReceiptText,
-  Search,
-  UserRound,
-} from "lucide-react";
+import { Eye, FileDown, MessageSquareWarning, Plus, Search } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Dialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
-import { ConfirmDialog } from "@/components/shared/confirm-dialog";
-import {
-  DataTable,
-  type DataTableColumn,
-} from "@/components/shared/data-table";
+import { DataTable, type DataTableColumn } from "@/components/shared/data-table";
+import { DateRangeInputs } from "@/components/shared/date-range-inputs";
 import { ErrorState } from "@/components/shared/error-state";
+import { LinkButton } from "@/components/shared/link-button";
 import { PageHeader } from "@/components/shared/page-header";
 import { Pagination } from "@/components/shared/pagination";
 import { PermissionGate } from "@/components/shared/permission-gate";
 import { RouteGuard } from "@/components/shared/route-guard";
-import {
-  MetricChip,
-  SectionPanel,
-  VisualRow,
-} from "@/components/shared/section-panel";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { useCurrentPermissions } from "@/features/auth/hooks/use-current-permissions";
+import { OrderDetailDialog } from "@/features/orders/components/order-detail-dialog";
 import {
-  PaymentPanel,
-  RefundRequestPanel,
-} from "@/features/orders/components/order-detail-panels";
-import { OrderStatusForm } from "@/features/orders/components/order-status-form";
-import {
-  DeclineRefundRequestDialog,
-  RequestRefundDialog,
-} from "@/features/orders/components/refund-request-dialogs";
-import {
-  useOrderDetail,
   useOrderMutations,
   useOrders,
-  usePaymentMethodLookup,
   useRefundRequestCount,
-  useStaffMember,
+  useStaffOptions,
 } from "@/features/orders/hooks/use-orders";
 import { useCurrencyFormatter } from "@/features/settings/hooks/use-app-settings";
-import {
-  canReviewRefundRequests,
-  getOrderActions,
-  getOrderContact,
-  isCardPaidOrder,
-  isGuestOrder,
-  timelineLabel,
-} from "@/lib/order-actions";
+import { dateRangeToIso, type DateRange } from "@/lib/date-range";
+import { canReviewRefundRequests, getOrderContact, isDisputeOpen, isGuestOrder } from "@/lib/order-actions";
 import { canAccess } from "@/lib/permissions";
-import {
-  cn,
-  downloadBlob,
-  downloadCsvExport,
-  formatDate,
-  formatDateTime,
-} from "@/lib/utils";
+import { cn, downloadCsvExport, formatDate } from "@/lib/utils";
 import type {
   OrderListRequest,
   OrderSortField,
@@ -91,6 +49,8 @@ const orderStatusFilters: Array<{
 }> = [
   { value: "all", label: "All" },
   { value: "pending", label: "Pending" },
+  { value: "processing", label: "Processing" },
+  { value: "shipped", label: "Shipped" },
   { value: "delivered", label: "Delivered" },
   { value: "cancelled", label: "Cancelled" },
   { value: "refunded", label: "Refunded" },
@@ -101,47 +61,9 @@ const paymentStatusFilters: Array<{ value: PaymentStatus | "all"; label: string 
   { value: "pending", label: "Payment pending" },
   { value: "paid", label: "Paid" },
   { value: "failed", label: "Payment failed" },
+  { value: "partially_refunded", label: "Partially refunded" },
   { value: "refunded", label: "Refunded" },
 ];
-
-type ConfirmAction = "cancel" | "refund" | "approveRefund";
-
-const confirmCopy: Record<
-  ConfirmAction,
-  { title: string; description: string; confirmLabel: string; toast: string }
-> = {
-  cancel: {
-    title: "Cancel order",
-    description:
-      "The order is cancelled and its reserved items go back in stock. Cancelled orders cannot be changed afterwards.",
-    confirmLabel: "Cancel order",
-    toast: "Order cancelled",
-  },
-  refund: {
-    title: "Refund order",
-    description:
-      "The order is marked refunded and its items go back in stock. No money is moved by the dashboard: pay the customer back through the payment method they used.",
-    confirmLabel: "Refund",
-    toast: "Order refunded",
-  },
-  approveRefund: {
-    title: "Approve refund",
-    description:
-      "The order is marked refunded, its items go back in stock and the request is closed. No money is moved by the dashboard: pay the customer back through the payment method they used.",
-    confirmLabel: "Approve refund",
-    toast: "Order refunded",
-  },
-};
-
-/** For orders paid by card in the app the API moves the money itself, through Stripe. */
-const cardPaidDescription: Record<ConfirmAction, string> = {
-  cancel:
-    "The order is cancelled, its reserved items go back in stock and the full card payment is refunded to the customer through Stripe. If Stripe refuses the refund, the order is left unchanged.",
-  refund:
-    "The order is marked refunded, its items go back in stock and the full amount is refunded to the customer's card through Stripe. If Stripe refuses the refund, the order is left unchanged.",
-  approveRefund:
-    "The order is marked refunded, its items go back in stock, the request is closed and the full amount is refunded to the customer's card through Stripe. If Stripe refuses the refund, the order is left unchanged.",
-};
 
 export function OrdersPage() {
   const { t } = useI18n();
@@ -152,35 +74,35 @@ export function OrdersPage() {
     statuses: [],
     paymentStatus: "all",
     refundRequested: false,
+    awaitingApproval: false,
+    assignedToId: "all",
+    source: "all",
     sort: { field: "createdAt", direction: "desc" },
   });
-  const [selectedOrderPreview, setSelectedOrder] = useState<Order | undefined>();
-  const [confirmAction, setConfirmAction] = useState<ConfirmAction | null>(null);
-  const [refundDialog, setRefundDialog] = useState<"request" | "decline" | null>(null);
+  const router = useRouter();
+  // Other screens link to an order with /orders?order=<id>.
+  const linkedOrderId = useSearchParams().get("order");
+  const [selected, setSelected] = useState<{ id: string; preview?: Order } | null>(
+    linkedOrderId ? { id: linkedOrderId } : null,
+  );
+  const closeDetail = () => {
+    setSelected(null);
+    if (linkedOrderId) {
+      router.replace("/orders");
+    }
+  };
   const ordersQuery = useOrders(request);
-  const orderDetailQuery = useOrderDetail(selectedOrderPreview?.id);
-  const selectedOrder = orderDetailQuery.data ?? selectedOrderPreview;
   const mutations = useOrderMutations();
   const pushToast = useToastStore((state) => state.pushToast);
   const formatCurrency = useCurrencyFormatter();
+  const [dates, setDates] = useState<DateRange>({ from: "", to: "" });
   const permissions = useCurrentPermissions();
   const currentUser = useAuthStore((state) => state.user);
+  const staffQuery = useStaffOptions(canAccess(permissions, "users", "view"));
 
   const reviewsRefunds = canReviewRefundRequests(permissions);
   const refundRequestCountQuery = useRefundRequestCount(reviewsRefunds);
   const openRefundRequests = refundRequestCountQuery.data ?? 0;
-  const paymentMethodsQuery = usePaymentMethodLookup(
-    Boolean(selectedOrder?.paymentMethodId) && canAccess(permissions, "payments", "view"),
-  );
-  const requesterId = selectedOrder?.refundRequest?.requestedById;
-  const requesterIsMe = Boolean(requesterId && requesterId === currentUser?.id);
-  const requesterQuery = useStaffMember(
-    requesterId,
-    !requesterIsMe && canAccess(permissions, "users", "view"),
-  );
-  const requesterName = requesterIsMe
-    ? `${currentUser?.name ?? ""} (${t("you")})`
-    : requesterQuery.data?.name;
 
   const columns = useMemo<readonly DataTableColumn<Order, OrderSortField>[]>(
     () => [
@@ -197,6 +119,9 @@ export function OrdersPage() {
             {order.refundRequest ? (
               <Badge tone="warning">Refund requested</Badge>
             ) : null}
+            {order.awaitingApproval ? <Badge tone="warning">Awaiting approval</Badge> : null}
+            {isDisputeOpen(order) ? <Badge tone="danger">Disputed</Badge> : null}
+            {order.source === "staff" ? <Badge tone="info">Phone order</Badge> : null}
           </div>
         ),
       },
@@ -229,6 +154,11 @@ export function OrdersPage() {
         cell: (order) => <StatusBadge value={order.paymentStatus} />,
       },
       {
+        id: "assignee",
+        header: "Assigned to",
+        cell: (order) => order.assignedTo?.name ?? "–",
+      },
+      {
         id: "total",
         header: "Total",
         sortable: "total",
@@ -243,7 +173,7 @@ export function OrdersPage() {
             type="button"
             variant="outline"
             size="sm"
-            onClick={() => setSelectedOrder(order)}
+            onClick={() => setSelected({ id: order.id, preview: order })}
           >
             <Eye className="h-4 w-4" />
             Details
@@ -281,39 +211,6 @@ export function OrdersPage() {
   const setRefundRequestedFilter = (refundRequested: boolean) =>
     setRequest((current) => ({ ...current, refundRequested, page: 1 }));
 
-  const runConfirmAction = () => {
-    if (!selectedOrder || !confirmAction) {
-      return;
-    }
-
-    const action = confirmAction;
-    const mutation =
-      action === "cancel" ? mutations.cancelOrder : mutations.refundOrder;
-    mutation.mutate(selectedOrder.id, {
-      onSuccess: (order) => {
-        setSelectedOrder(order);
-        setConfirmAction(null);
-        pushToast({ tone: "success", title: confirmCopy[action].toast });
-      },
-    });
-  };
-
-  const downloadInvoice = (order: Order) => {
-    mutations.downloadInvoice.mutate(order.id, {
-      onSuccess: ({ blob, filename }) => {
-        downloadBlob(filename ?? `invoice-${order.invoice?.number ?? order.orderNumber}.pdf`, blob);
-      },
-    });
-  };
-
-  const actions = selectedOrder ? getOrderActions(permissions, selectedOrder) : null;
-  const contact = selectedOrder ? getOrderContact(selectedOrder) : null;
-  const guest = selectedOrder ? isGuestOrder(selectedOrder) : false;
-  const refundPending =
-    mutations.refundOrder.isPending ||
-    mutations.declineRefundRequest.isPending ||
-    mutations.requestRefund.isPending;
-
   return (
     <RouteGuard module="orders" action="view">
       <PageHeader
@@ -321,6 +218,12 @@ export function OrdersPage() {
         description="Review order details, fulfilment, payment status, notes, timelines, refunds, and exports."
         actions={
           <div className="flex flex-wrap gap-2">
+            <PermissionGate module="orders" action="create">
+              <LinkButton href="/orders/new" variant="primary">
+                <Plus className="h-4 w-4" />
+                {t("Create order")}
+              </LinkButton>
+            </PermissionGate>
             {reviewsRefunds ? (
               <Button
                 type="button"
@@ -430,7 +333,64 @@ export function OrdersPage() {
               >
                 Refund requested
               </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                aria-pressed={Boolean(request.awaitingApproval)}
+                onClick={() =>
+                  setRequest((current) => ({ ...current, awaitingApproval: !current.awaitingApproval, page: 1 }))
+                }
+                className={cn(
+                  "h-8 rounded-full border px-3 text-sm!",
+                  request.awaitingApproval ? filterChipActiveClassName : filterChipClassName,
+                )}
+              >
+                Awaiting approval
+              </Button>
             </div>
+          </div>
+          <div className="mt-3 grid gap-3 border-t border-border pt-3 sm:grid-cols-2 xl:grid-cols-4">
+            <Select
+              aria-label="Filter orders by assignee"
+              value={request.assignedToId ?? "all"}
+              onChange={(event) =>
+                setRequest((current) => ({ ...current, assignedToId: event.target.value, page: 1 }))
+              }
+            >
+              <option value="all">Anyone</option>
+              {currentUser ? <option value={currentUser.id}>Assigned to me</option> : null}
+              {staffQuery.data
+                ?.filter((member) => member.id !== currentUser?.id)
+                .map((member) => (
+                  <option key={member.id} value={member.id}>
+                    {member.name}
+                  </option>
+                ))}
+            </Select>
+            <Select
+              aria-label="Filter orders by source"
+              value={request.source ?? "all"}
+              onChange={(event) =>
+                setRequest((current) => ({
+                  ...current,
+                  source: event.target.value as OrderListRequest["source"],
+                  page: 1,
+                }))
+              }
+            >
+              <option value="all">All sources</option>
+              <option value="store">Shop</option>
+              <option value="staff">Phone orders</option>
+            </Select>
+            <DateRangeInputs
+              from={dates.from}
+              to={dates.to}
+              onChange={(next) => {
+                setDates(next);
+                setRequest((current) => ({ ...current, ...dateRangeToIso(next), page: 1 }));
+              }}
+            />
           </div>
         </div>
         {ordersQuery.isError ? <ErrorState error={ordersQuery.error} /> : null}
@@ -455,298 +415,9 @@ export function OrdersPage() {
           ) : null}
         </div>
       </div>
-      <Dialog
-        open={Boolean(selectedOrder)}
-        title={selectedOrder?.orderNumber ?? "Order"}
-        description="Order detail, invoice summary, fulfilment state, timeline, and internal notes."
-        onClose={() => setSelectedOrder(undefined)}
-        className="max-w-5xl"
-      >
-        {orderDetailQuery.isError ? <ErrorState error={orderDetailQuery.error} /> : null}
-        {selectedOrder && actions && contact ? (
-          <div className="grid gap-6 xl:grid-cols-[minmax(0,1.3fr)_minmax(320px,0.7fr)]">
-            <div className="space-y-5">
-              <RefundRequestPanel
-                order={selectedOrder}
-                requesterName={requesterName}
-                actions={actions}
-                pending={refundPending}
-                onApprove={() => setConfirmAction("approveRefund")}
-                onDecline={() => setRefundDialog("decline")}
-              />
-              <SectionPanel
-                title="Invoice"
-                description="Line items, tax, discount, shipping, and order total."
-                icon={ReceiptText}
-                tone="teal"
-                action={
-                  <div className="hidden gap-2 sm:grid sm:grid-cols-2">
-                    <MetricChip
-                      label="Items"
-                      value={String(selectedOrder.items.length)}
-                      tone="teal"
-                    />
-                    <MetricChip
-                      label="Total"
-                      value={formatCurrency(selectedOrder.total)}
-                      tone="indigo"
-                    />
-                  </div>
-                }
-              >
-                <div className="grid gap-3 p-4">
-                  {selectedOrder.items.map((item) => (
-                    <VisualRow
-                      key={item.id}
-                      icon={PackageCheck}
-                      tone="teal"
-                      title={item.productName}
-                      description={`${item.sku} x ${item.quantity}`}
-                      meta={
-                        <span className="font-semibold">
-                          {formatCurrency(item.quantity * item.unitPrice)}
-                        </span>
-                      }
-                    />
-                  ))}
-                </div>
-                <div className="grid gap-2 border-t border-border/70 p-4 text-sm sm:grid-cols-2">
-                  <MetricChip
-                    label="Subtotal"
-                    value={formatCurrency(selectedOrder.subtotal)}
-                    tone="teal"
-                  />
-                  <MetricChip
-                    label="Tax"
-                    value={formatCurrency(selectedOrder.taxTotal)}
-                    tone="amber"
-                  />
-                  <MetricChip
-                    label="Shipping"
-                    value={formatCurrency(selectedOrder.shippingTotal)}
-                    tone="sky"
-                  />
-                  <MetricChip
-                    label="Discount"
-                    value={`-${formatCurrency(selectedOrder.discountTotal)}`}
-                    tone="rose"
-                  />
-                </div>
-              </SectionPanel>
-              <SectionPanel
-                title="Timeline"
-                description="Customer-visible and internal order state changes."
-                icon={ClipboardCheck}
-                tone="indigo"
-              >
-                <div className="grid gap-3 p-4">
-                  {selectedOrder.timeline.map((event) => (
-                    <VisualRow
-                      key={event.id}
-                      icon={ClipboardCheck}
-                      tone="indigo"
-                      title={t(timelineLabel(event))}
-                      description={event.description ? t(event.description) : undefined}
-                      meta={
-                        <span className="text-xs font-medium text-muted-foreground">
-                          {formatDateTime(event.happenedAt)}
-                        </span>
-                      }
-                    />
-                  ))}
-                </div>
-              </SectionPanel>
-            </div>
-            <aside className="space-y-4">
-              <SectionPanel
-                title={guest ? "Guest" : "Customer"}
-                description={guest ? "Ordered without a customer account." : undefined}
-                icon={UserRound}
-                tone="sky"
-              >
-                <div className="grid gap-3 p-4">
-                  <VisualRow
-                    icon={UserRound}
-                    tone="sky"
-                    title={contact.name || t("Unknown")}
-                    description={guest ? undefined : contact.email}
-                    meta={guest ? <Badge>Guest</Badge> : undefined}
-                  />
-                  {guest && contact.email ? (
-                    <VisualRow icon={Mail} tone="sky" title={contact.email} />
-                  ) : null}
-                  {contact.phone ? (
-                    <VisualRow icon={Phone} tone="sky" title={contact.phone} />
-                  ) : null}
-                  <VisualRow
-                    icon={MapPin}
-                    tone="amber"
-                    title={selectedOrder.shippingAddress.name}
-                    description={[
-                      selectedOrder.shippingAddress.line1,
-                      selectedOrder.shippingAddress.city,
-                      [selectedOrder.shippingAddress.region, selectedOrder.shippingAddress.postalCode]
-                        .filter(Boolean)
-                        .join(" "),
-                    ]
-                      .filter(Boolean)
-                      .join(", ")}
-                  />
-                </div>
-              </SectionPanel>
-              <PaymentPanel
-                order={selectedOrder}
-                paymentMethod={
-                  selectedOrder.paymentMethodId
-                    ? paymentMethodsQuery.data?.get(selectedOrder.paymentMethodId)
-                    : undefined
-                }
-                formatCurrency={formatCurrency}
-                downloading={mutations.downloadInvoice.isPending}
-                onDownloadInvoice={() => downloadInvoice(selectedOrder)}
-              />
-              <SectionPanel title="State" icon={PackageCheck} tone="teal">
-                <div className="flex flex-wrap gap-2 p-4">
-                  <StatusBadge value={selectedOrder.status} />
-                  <StatusBadge value={selectedOrder.paymentStatus} />
-                  <StatusBadge value={selectedOrder.fulfillmentStatus} />
-                </div>
-              </SectionPanel>
-              <SectionPanel
-                title="Internal notes"
-                icon={NotebookText}
-                tone="rose"
-              >
-                <div className="p-4">
-                  <p className="rounded-lg bg-muted/40 p-3 text-sm text-muted-foreground">
-                    {selectedOrder.internalNotes || t("No notes.")}
-                  </p>
-                </div>
-              </SectionPanel>
-              {actions.canUpdateStatus ? (
-                <SectionPanel
-                  title="Status update"
-                  icon={ClipboardCheck}
-                  tone="indigo"
-                >
-                  <div className="p-4">
-                    <OrderStatusForm
-                      key={`${selectedOrder.id}-${selectedOrder.status}`}
-                      defaultStatus={selectedOrder.status}
-                      pending={mutations.updateStatus.isPending}
-                      onSubmit={async (values) => {
-                        const order = await mutations.updateStatus.mutateAsync({
-                          orderId: selectedOrder.id,
-                          status: values.status,
-                          internalNotes: values.internalNotes,
-                        });
-                        setSelectedOrder(order);
-                        pushToast({ tone: "success", title: "Order updated" });
-                      }}
-                    />
-                  </div>
-                </SectionPanel>
-              ) : null}
-              {actions.canCancel || actions.canRefund || actions.canRequestRefund ? (
-                <div className="flex flex-wrap gap-2">
-                  {actions.canCancel ? (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => setConfirmAction("cancel")}
-                    >
-                      Cancel
-                    </Button>
-                  ) : null}
-                  {actions.canRefund ? (
-                    <Button
-                      type="button"
-                      variant="destructive"
-                      onClick={() => setConfirmAction("refund")}
-                    >
-                      Refund
-                    </Button>
-                  ) : null}
-                  {actions.canRequestRefund ? (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => setRefundDialog("request")}
-                    >
-                      Request refund
-                    </Button>
-                  ) : null}
-                </div>
-              ) : null}
-            </aside>
-          </div>
-        ) : null}
-      </Dialog>
-      <ConfirmDialog
-        open={Boolean(confirmAction)}
-        title={confirmAction ? confirmCopy[confirmAction].title : ""}
-        description={
-          confirmAction
-            ? selectedOrder && isCardPaidOrder(selectedOrder)
-              ? cardPaidDescription[confirmAction]
-              : confirmCopy[confirmAction].description
-            : ""
-        }
-        confirmLabel={confirmAction ? confirmCopy[confirmAction].confirmLabel : undefined}
-        destructive
-        pending={
-          mutations.cancelOrder.isPending || mutations.refundOrder.isPending
-        }
-        onConfirm={runConfirmAction}
-        onClose={() => setConfirmAction(null)}
-      />
-      <RequestRefundDialog
-        open={refundDialog === "request" && Boolean(selectedOrder)}
-        orderNumber={selectedOrder?.orderNumber ?? ""}
-        pending={mutations.requestRefund.isPending}
-        onClose={() => setRefundDialog(null)}
-        onSubmit={async ({ reason }) => {
-          if (!selectedOrder) return false;
-          try {
-            const order = await mutations.requestRefund.mutateAsync({
-              orderId: selectedOrder.id,
-              reason,
-            });
-            setSelectedOrder(order);
-            setRefundDialog(null);
-            pushToast({
-              tone: "success",
-              title: "Refund requested",
-              description: "A manager will review it.",
-            });
-            return true;
-          } catch {
-            // The API's message is shown as a toast (see the MutationCache); the dialog stays open.
-            return false;
-          }
-        }}
-      />
-      <DeclineRefundRequestDialog
-        open={refundDialog === "decline" && Boolean(selectedOrder)}
-        pending={mutations.declineRefundRequest.isPending}
-        onClose={() => setRefundDialog(null)}
-        onSubmit={async ({ note }) => {
-          if (!selectedOrder) return false;
-          try {
-            const order = await mutations.declineRefundRequest.mutateAsync({
-              orderId: selectedOrder.id,
-              note: note || undefined,
-            });
-            setSelectedOrder(order);
-            setRefundDialog(null);
-            pushToast({ tone: "success", title: "Refund request declined" });
-            return true;
-          } catch {
-            // The API's message is shown as a toast (see the MutationCache); the dialog stays open.
-            return false;
-          }
-        }}
-      />
+      {selected ? (
+        <OrderDetailDialog key={selected.id} orderId={selected.id} preview={selected.preview} onClose={closeDetail} />
+      ) : null}
     </RouteGuard>
   );
 }
