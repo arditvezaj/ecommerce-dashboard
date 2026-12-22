@@ -5,6 +5,7 @@ import { ApiError } from "@/lib/errors";
 import { translate } from "@/i18n/translations";
 import { useAuthStore } from "@/stores/auth-store";
 import { useUiStore } from "@/stores/ui-store";
+import { normalizeUser, type ApiUser } from "@/services/user-normalizer";
 import type {
   ApiErrorCode,
   ApiErrorResponse,
@@ -14,7 +15,6 @@ import type {
   PageRequest,
   PaginatedResponse,
 } from "@/types/api";
-import type { User } from "@/types/domain";
 
 type RequestMethod = "GET" | "POST" | "PATCH" | "DELETE";
 
@@ -35,7 +35,7 @@ type FormRequestOptions = Omit<RequestOptions<FormData>, "body"> & {
 };
 
 type AuthResult = {
-  user: User;
+  user: ApiUser;
   tokens: AuthTokens;
 };
 
@@ -201,7 +201,7 @@ async function refreshAuthSession() {
       }
 
       const result = await parseJsonResponse<AuthResult>(response);
-      useAuthStore.getState().setSession(result.user, result.tokens);
+      useAuthStore.getState().setSession(normalizeUser(result.user), result.tokens);
       return result.tokens.accessToken;
     })
     .catch(() => {
@@ -213,6 +213,21 @@ async function refreshAuthSession() {
     });
 
   return refreshPromise;
+}
+
+/** 401s about what the user typed: the session is fine, so a new token would not help. */
+const CREDENTIAL_ERRORS: ReadonlySet<string> = new Set([
+  "auth.passwordIncorrect",
+  "auth.twoFactorInvalid",
+  "auth.twoFactorRequired",
+]);
+
+async function isCredentialError(response: Response) {
+  const payload = (await response
+    .clone()
+    .json()
+    .catch(() => null)) as Partial<ApiErrorResponse> | null;
+  return CREDENTIAL_ERRORS.has(payload?.errorKey ?? "");
 }
 
 async function fetchWithRefresh(
@@ -231,7 +246,7 @@ async function fetchWithRefresh(
     }),
   });
 
-  if (!auth || !retryOnUnauthorized || response.status !== 401) {
+  if (!auth || !retryOnUnauthorized || response.status !== 401 || (await isCredentialError(response))) {
     return response;
   }
 

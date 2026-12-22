@@ -28,6 +28,9 @@ export const MODULE_KEYS = [
   "notifications",
   "auditLogs",
   "settings",
+  "reports",
+  "support",
+  "content",
 ] as const;
 
 export type ModuleKey = (typeof MODULE_KEYS)[number];
@@ -65,4 +68,7 @@ export const MODULE_LABELS: Record<ModuleKey, string> = {
   notifications: "Notifications",
   auditLogs: "Audit logs",
   settings: "Settings",
+  reports: "Reports",
+  support: "Support",
+  content: "Content",
 };

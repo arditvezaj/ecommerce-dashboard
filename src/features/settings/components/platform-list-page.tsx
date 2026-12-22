@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { ArrowLeft, Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -10,6 +9,7 @@ import { Select } from "@/components/ui/select";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table";
 import { ErrorState } from "@/components/shared/error-state";
+import { LinkButton } from "@/components/shared/link-button";
 import { PageHeader } from "@/components/shared/page-header";
 import { Pagination } from "@/components/shared/pagination";
 import { PermissionGate } from "@/components/shared/permission-gate";
@@ -53,6 +53,9 @@ export function PlatformListPage<TItem extends { id: string; name: string }, TIn
   onDelete,
   deleting,
   renderForm,
+  back = { href: "/settings", label: "Back to settings", module: "settings" },
+  actions,
+  deleteDescription = "Delete {name} from the settings store.",
 }: {
   module: ModuleKey;
   labels: PlatformListLabels;
@@ -65,6 +68,12 @@ export function PlatformListPage<TItem extends { id: string; name: string }, TIn
   onDelete: (id: string) => Promise<unknown>;
   deleting: boolean;
   renderForm: (props: RecordFormProps<TItem, TInput>) => React.ReactNode;
+  /** The page this list is opened from. */
+  back?: { href: string; label: string; module: ModuleKey };
+  /** More buttons next to "create". */
+  actions?: React.ReactNode;
+  /** `{name}` is replaced by the record's name. */
+  deleteDescription?: string;
 }) {
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<TItem | undefined>();
@@ -145,15 +154,13 @@ export function PlatformListPage<TItem extends { id: string; name: string }, TIn
         description={labels.description}
         actions={
           <>
-            <PermissionGate module="settings" action="view">
-              <Link
-                href="/settings"
-                className="inline-flex h-10 items-center gap-2 rounded-lg border border-border bg-card px-3 text-sm font-medium hover:bg-muted"
-              >
+            <PermissionGate module={back.module} action="view">
+              <LinkButton href={back.href}>
                 <ArrowLeft className="h-4 w-4" />
-                {t("Back to settings")}
-              </Link>
+                {t(back.label)}
+              </LinkButton>
             </PermissionGate>
+            {actions}
             <PermissionGate module={module} action="create">
               <Button type="button" onClick={() => openForm()}>
                 <Plus className="h-4 w-4" />
@@ -217,7 +224,7 @@ export function PlatformListPage<TItem extends { id: string; name: string }, TIn
       <ConfirmDialog
         open={Boolean(deleteTarget)}
         title="Delete record"
-        description={t("Delete {name} from the settings store.").replace("{name}", () => deleteTarget?.name ?? "")}
+        description={t(deleteDescription).replace("{name}", () => deleteTarget?.name ?? "")}
         confirmLabel="Delete"
         destructive
         pending={deleting}

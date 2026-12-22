@@ -45,9 +45,10 @@ export const ROLE_PERMISSION_MATRIX: Record<RoleName, PermissionMap> = {
     categories: ["view"],
     inventory: ["view", "update"],
     orders: ["view", "update"],
-    reviews: ["view", "update"],
+    reviews: ["view", "approve"],
     notifications: ["view", "update"],
     auditLogs: ["view"],
+    support: ["view", "update"],
   }),
   Manager: withPermissions({
     dashboard: ["view", "export"],
@@ -67,6 +68,9 @@ export const ROLE_PERMISSION_MATRIX: Record<RoleName, PermissionMap> = {
     notifications: ["view", "create", "update", "delete"],
     auditLogs: ["view", "export"],
     settings: ["view", "update"],
+    reports: ["view", "export"],
+    support: ["view", "create", "update"],
+    content: ["view", "create", "update"],
   }),
   Administrator: withPermissions(
     MODULE_KEYS.reduce((accumulator, module) => {

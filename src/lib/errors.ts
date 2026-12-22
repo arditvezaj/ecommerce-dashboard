@@ -16,6 +16,11 @@ export function isApiError(error: unknown): error is ApiError {
   return error instanceof ApiError;
 }
 
+/** The API's stable name for an error, e.g. "auth.twoFactorRequired". */
+export function getErrorKey(error: unknown) {
+  return isApiError(error) ? error.response.errorKey : undefined;
+}
+
 function t(key: string) {
   return translate(useUiStore.getState().locale, key);
 }

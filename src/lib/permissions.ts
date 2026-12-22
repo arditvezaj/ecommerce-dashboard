@@ -108,7 +108,9 @@ export function canAccess(
   moduleKey: ModuleKey,
   action: PermissionAction,
 ) {
-  return Boolean(permissionMap?.[moduleKey]?.includes(action));
+  // Like the API: `manage` covers the whole module.
+  const actions = permissionMap?.[moduleKey];
+  return Boolean(actions?.includes(action) || actions?.includes("manage"));
 }
 
 export function canAccessRequirement(

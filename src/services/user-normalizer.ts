@@ -5,10 +5,11 @@ import {
   type ModuleKey,
   type PermissionAction,
   type PermissionEffect,
+  type PermissionMap,
   type PermissionOverride,
 } from "@/types/permissions";
 
-export type ApiUser = Partial<User> & {
+export type ApiUser = Partial<Omit<User, "customPermissions" | "activityHistory" | "effectivePermissions">> & {
   status?: AccountStatus;
   role?: {
     id?: EntityId;
@@ -64,6 +65,30 @@ export function normalizePermissionOverrides(value: unknown): PermissionOverride
   });
 }
 
+/**
+ * The API's combined permissions: `{ orders: { view: true } }` or action lists.
+ * `manage` grants the whole module there, so it does here too. Undefined when
+ * the API sent none, so callers can fall back to the role.
+ */
+export function normalizeEffectivePermissions(value: unknown): PermissionMap | undefined {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return undefined;
+  }
+
+  const source = value as Record<string, unknown>;
+  return Object.fromEntries(
+    MODULE_KEYS.map((module) => {
+      const granted = source[module];
+      const actions = Array.isArray(granted)
+        ? granted.filter(isPermissionAction)
+        : granted && typeof granted === "object"
+          ? PERMISSION_ACTIONS.filter((action) => (granted as Record<string, unknown>)[action] === true)
+          : [];
+      return [module, actions.includes("manage") ? [...PERMISSION_ACTIONS] : actions];
+    }),
+  ) as PermissionMap;
+}
+
 function normalizeActivityHistory(value: unknown): UserActivity[] {
   if (!Array.isArray(value)) {
     return [];
@@ -88,6 +113,8 @@ export function normalizeUser(user: ApiUser): User {
     accountStatus: user.accountStatus ?? user.status ?? "active",
     lastLoginAt: user.lastLoginAt,
     customPermissions: normalizePermissionOverrides(user.customPermissions),
+    effectivePermissions: normalizeEffectivePermissions(user.effectivePermissions),
+    twoFactorEnabled: Boolean(user.twoFactorEnabled),
     activityHistory: normalizeActivityHistory(user.activityHistory),
     createdAt: user.createdAt ?? new Date(0).toISOString(),
     updatedAt: user.updatedAt ?? new Date(0).toISOString(),
