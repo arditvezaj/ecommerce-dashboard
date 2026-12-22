@@ -12,6 +12,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { PermissionGate } from "@/components/shared/permission-gate";
 import { RouteGuard } from "@/components/shared/route-guard";
 import { SectionPanel } from "@/components/shared/section-panel";
+import { TwoFactorPanel } from "@/features/profile/components/two-factor-panel";
 import { SettingsForm } from "@/features/settings/components/settings-form";
 import { useSettingsMutations, useSettingsOverview } from "@/features/settings/hooks/use-settings-overview";
 import { useWarehouses } from "@/features/inventory/hooks/use-inventory";
@@ -138,6 +139,7 @@ export function ProfilePage() {
             </PermissionGate>
           </div>
         </SectionPanel>
+        <TwoFactorPanel />
         <SectionPanel
           title="Store profile"
           description="Public store identity shown across checkout, support, and operational communications."

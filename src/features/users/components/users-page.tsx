@@ -1,11 +1,12 @@
 "use client";
 
-import { Activity, Pencil, ShieldCheck, UserCheck, UserPlus, UserRound, UserX } from "lucide-react";
+import { Activity, Pencil, ShieldCheck, UserCheck, UserPlus, ShieldOff, UserRound, UserX } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table";
 import { ErrorState } from "@/components/shared/error-state";
 import { PageHeader } from "@/components/shared/page-header";
@@ -37,6 +38,7 @@ export function UsersPage() {
   });
   const [editingUser, setEditingUser] = useState<User | undefined>();
   const [detailUser, setDetailUser] = useState<User | undefined>();
+  const [resetUser, setResetUser] = useState<User | undefined>();
   const [formOpen, setFormOpen] = useState(false);
   const usersQuery = useUsers(request);
   const rolesQuery = useRoles();
@@ -97,6 +99,7 @@ export function UsersPage() {
                 type="button"
                 variant="outline"
                 size="sm"
+                disabled={mutations.setAccountStatus.isPending}
                 className={
                   user.accountStatus === "active"
                     ? "border-danger/25 text-danger hover:border-danger/40 hover:bg-danger-soft"
@@ -118,6 +121,14 @@ export function UsersPage() {
                 {user.accountStatus === "active" ? "Suspend" : "Activate"}
               </Button>
             </PermissionGate>
+            {user.twoFactorEnabled ? (
+              <PermissionGate module="users" action="manage">
+                <Button type="button" variant="outline" size="sm" onClick={() => setResetUser(user)}>
+                  <ShieldOff className="h-4 w-4" />
+                  Reset two-factor
+                </Button>
+              </PermissionGate>
+            ) : null}
           </div>
         ),
       },
@@ -221,6 +232,25 @@ export function UsersPage() {
           }}
         />
       </Dialog>
+      <ConfirmDialog
+        open={Boolean(resetUser)}
+        title="Reset two-factor"
+        description="This user will sign in with the password alone until they turn two-factor on again."
+        confirmLabel="Reset two-factor"
+        destructive
+        pending={mutations.resetTwoFactor.isPending}
+        onClose={() => setResetUser(undefined)}
+        onConfirm={() => {
+          if (resetUser) {
+            mutations.resetTwoFactor.mutate(resetUser.id, {
+              onSuccess: () => {
+                pushToast({ tone: "success", title: "Two-factor reset" });
+                setResetUser(undefined);
+              },
+            });
+          }
+        }}
+      />
       <Dialog open={Boolean(detailUser)} title="Activity history" onClose={() => setDetailUser(undefined)} className="max-w-xl">
         {detailUser ? (
           <div className="space-y-4">
