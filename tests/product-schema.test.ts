@@ -21,6 +21,10 @@ const validProduct = {
   availability: "available",
   status: "active",
   featured: false,
+  barcode: "",
+  weightGrams: null,
+  taxClass: "standard",
+  translations: {},
   seoTitle: "Precision Hop Unit",
   seoDescription: "A precision hop-up unit for AEG platforms.",
 };

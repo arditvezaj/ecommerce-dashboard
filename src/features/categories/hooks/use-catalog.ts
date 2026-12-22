@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useCan } from "@/features/auth/hooks/use-current-permissions";
 import { queryKeys } from "@/lib/query-keys";
 import {
   catalogService,
@@ -10,9 +11,11 @@ import {
 import type { EntityId } from "@/types/domain";
 
 export function useCategories() {
+  const canView = useCan("categories", "view");
   return useQuery({
     queryKey: queryKeys.categories.all(),
     queryFn: catalogService.listCategories,
+    enabled: canView,
   });
 }
 

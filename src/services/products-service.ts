@@ -4,6 +4,7 @@ import {
   collectionData,
   listQueryBody,
   requestCsvExport,
+  requestFormData,
   requestJson,
 } from "@/services/api-client";
 import type { BulkActionResult, CsvExportResponse, PaginatedResponse } from "@/types/api";
@@ -23,6 +24,15 @@ export type ProductListRequest = {
 };
 
 export type UpsertProductInput = Omit<Product, "id" | "createdAt" | "updatedAt">;
+
+export type ProductImportResult = {
+  dryRun: boolean;
+  total: number;
+  created: number;
+  updated: number;
+  /** `row` is the line in the file; the header is line 1. */
+  errors: Array<{ row: number; sku: string; message: string }>;
+};
 
 export const productsService = {
   async list(request: ProductListRequest): Promise<PaginatedResponse<Product>> {
@@ -89,6 +99,17 @@ export const productsService = {
     });
 
     return asBulkActionResult(response, productIds);
+  },
+
+  /** Creates and updates products by SKU; a dry run only checks the file. */
+  async importCsv(file: File, dryRun: boolean): Promise<ProductImportResult> {
+    const formData = new FormData();
+    formData.append("file", file, file.name);
+    return requestFormData<ProductImportResult>({
+      path: "/products/import",
+      query: { dryRun: dryRun || undefined },
+      formData,
+    });
   },
 
   async exportCsv(request: ProductListRequest): Promise<CsvExportResponse> {

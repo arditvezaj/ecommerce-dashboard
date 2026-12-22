@@ -1,6 +1,6 @@
 "use client";
 
-import { FileDown, PackagePlus, Pencil, Trash2 } from "lucide-react";
+import { FileDown, PackagePlus, Pencil, Trash2, Upload } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -17,6 +17,7 @@ import { MetricChip } from "@/components/shared/section-panel";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { useBrands, useCategories } from "@/features/categories/hooks/use-catalog";
 import { ProductForm } from "@/features/products/components/product-form";
+import { ProductImportDialog } from "@/features/products/components/product-import-dialog";
 import { useProductMutations, useProducts } from "@/features/products/hooks/use-products";
 import { useI18n } from "@/i18n/i18n-provider";
 import { useCurrencyFormatter } from "@/features/settings/hooks/use-app-settings";
@@ -42,6 +43,7 @@ export function ProductsPage() {
   const [editingProduct, setEditingProduct] = useState<Product | undefined>();
   const [formOpen, setFormOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
   const productsQuery = useProducts(request);
   const categoriesQuery = useCategories();
   const brandsQuery = useBrands();
@@ -195,6 +197,10 @@ export function ProductsPage() {
               </Button>
             </PermissionGate>
             <PermissionGate module="products" action="create">
+              <Button type="button" variant="outline" onClick={() => setImportOpen(true)}>
+                <Upload className="h-4 w-4" />
+                Import
+              </Button>
               <Button
                 type="button"
                 onClick={() => {
@@ -338,6 +344,7 @@ export function ProductsPage() {
           }}
         />
       </Dialog>
+      {importOpen ? <ProductImportDialog onClose={() => setImportOpen(false)} /> : null}
       <ConfirmDialog
         open={deleteOpen}
         title="Delete products"

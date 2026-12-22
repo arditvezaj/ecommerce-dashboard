@@ -3,6 +3,9 @@ import { z } from "zod";
 export const productStatusSchema = z.enum(["draft", "active", "archived", "out-of-stock"]);
 export const availabilityStatusSchema = z.enum(["available", "backorder", "unavailable"]);
 
+/** Texts per language, e.g. `{ de: { name: "…" } }`. */
+export const translationsSchema = z.record(z.string(), z.record(z.string(), z.string().optional()).optional());
+
 export const productFormSchema = z
   .object({
     name: z.string().min(2, "Name is required."),
@@ -19,6 +22,10 @@ export const productFormSchema = z
     taxRate: z.number().min(0).max(100, "Tax rate must be between 0 and 100."),
     imageUrls: z.string().min(1, "Add at least one product image URL."),
     variantsText: z.string().optional(),
+    barcode: z.string().trim().max(64, "This text is too long."),
+    weightGrams: z.number().int("Enter whole grams.").min(0, "Enter whole grams.").nullable(),
+    taxClass: z.string().trim().max(40, "This text is too long."),
+    translations: translationsSchema,
     stockQuantity: z.number().int().min(0),
     lowStockThreshold: z.number().int().min(0),
     availability: availabilityStatusSchema,
