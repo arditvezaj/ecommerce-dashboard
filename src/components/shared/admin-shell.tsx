@@ -6,13 +6,17 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   Bell,
   Boxes,
+  ChartColumn,
   ChevronRight,
   CheckCircle2,
   ClipboardList,
   Contact,
+  FileText,
   FolderTree,
+  Gift,
   History,
   LayoutDashboard,
+  LifeBuoy,
   LogOut,
   Menu,
   Moon,
@@ -26,6 +30,7 @@ import {
   Star,
   Sun,
   TicketPercent,
+  Undo2,
   UserRound,
   Users,
   Warehouse,
@@ -41,7 +46,7 @@ import { ADMIN_ROUTES, routeTrail, type AdminRoute } from "@/constants/routes";
 import { canAccess } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
 import { authService } from "@/services/auth-service";
-import { useCurrentPermissions } from "@/features/auth/hooks/use-current-permissions";
+import { useCan, useCurrentPermissions, usePermissionsReady } from "@/features/auth/hooks/use-current-permissions";
 import { useSettingsOverview } from "@/features/settings/hooks/use-settings-overview";
 import { useAppSettings } from "@/features/settings/hooks/use-app-settings";
 import { useI18n } from "@/i18n/i18n-provider";
@@ -54,12 +59,17 @@ const routeIcons: Record<string, React.ComponentType<{ className?: string }>> = 
   Categories: FolderTree,
   Inventory: Warehouse,
   Orders: ClipboardList,
+  Returns: Undo2,
   Deals: TicketPercent,
+  "Gift cards": Gift,
   Reviews: Star,
+  Reports: ChartColumn,
   Profile: UserRound,
   Customers: Contact,
+  Support: LifeBuoy,
   Users,
   Permissions: ShieldCheck,
+  Content: FileText,
   Notifications: Bell,
   "Audit Logs": History,
   Settings,
@@ -117,7 +127,10 @@ function BrandMark({ collapsed = false }: { collapsed?: boolean }) {
   const { storeName, storeLogoUrl } = useAppSettings();
   // Until settings arrive we don't know which logo to show; rendering the
   // fallback first makes it flash before the store's own logo replaces it.
-  const settingsPending = useSettingsOverview().isPending;
+  const canViewSettings = useCan("settings", "view");
+  const permissionsReady = usePermissionsReady();
+  const overviewPending = useSettingsOverview().isPending;
+  const settingsPending = !permissionsReady || (canViewSettings && overviewPending);
   const brandName = storeName.trim() || "AG Market";
 
   return (
