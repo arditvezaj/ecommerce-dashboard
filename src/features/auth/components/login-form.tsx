@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowRight, Check, LockKeyhole, Package, ShieldCheck, ShoppingBag } from "lucide-react";
+import { ArrowRight, LockKeyhole, Package, ShieldCheck, ShoppingBag } from "lucide-react";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -13,17 +13,9 @@ import { ForgotPasswordDialog } from "@/features/auth/components/forgot-password
 import { loginSchema, type LoginFormValues } from "@/schemas/auth";
 import { authService } from "@/services/auth-service";
 import { useI18n } from "@/i18n/i18n-provider";
-import { cn } from "@/lib/utils";
 import { getErrorDescription, getErrorKey } from "@/lib/errors";
 import { useAuthStore } from "@/stores/auth-store";
 import { useToastStore } from "@/stores/toast-store";
-
-const demoAccounts = [
-  { label: "Administrator", email: "admin@ag-market.com", role: "Full platform access" },
-  { label: "Manager", email: "manager@ag-market.com", role: "Catalog, orders, and settings" },
-  { label: "Worker", email: "worker@ag-market.com", role: "Inventory and fulfilment" },
-  { label: "Intern", email: "intern@ag-market.com", role: "Orders, products, and stock (read-only)" },
-];
 
 function Brand() {
   const { t } = useI18n();
@@ -49,8 +41,8 @@ export function LoginForm() {
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      email: "admin@ag-market.com",
-      password: "password123",
+      email: "",
+      password: "",
     },
   });
 
@@ -161,49 +153,6 @@ export function LoginForm() {
                 {t("Enter the code from your authenticator app, or one of your recovery codes.")}
               </p>
             ) : null}
-            <div className={askingForCode ? "hidden" : undefined}>
-              <p className="mt-2 text-sm text-muted-foreground">
-                {t("Use a demo account with password")}{" "}
-                <span className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-xs font-medium text-foreground">password123</span>.
-              </p>
-
-              <div className="mt-6 grid grid-cols-1 gap-2" role="radiogroup" aria-label={t("Workspace")}>
-                {demoAccounts.map((account) => {
-                  const selected = selectedEmail === account.email;
-                  return (
-                    <button
-                      key={account.email}
-                      type="button"
-                      role="radio"
-                      aria-checked={selected}
-                      onClick={() => form.setValue("email", account.email, { shouldDirty: true, shouldValidate: true })}
-                      className={cn(
-                        "flex w-full min-w-0 items-center gap-3 rounded-xl border px-3.5 py-3 text-left transition-all",
-                        selected
-                          ? "border-primary/50 bg-accent shadow-sm ring-1 ring-primary/20"
-                          : "border-border bg-background/60 hover:-translate-y-px hover:border-primary/30 hover:bg-muted/60",
-                      )}
-                    >
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-sm font-medium">{t(account.label)}</span>
-                        <span className="block truncate text-xs text-muted-foreground">
-                          {account.email} · {t(account.role)}
-                        </span>
-                      </span>
-                      <span
-                        className={cn(
-                          "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border",
-                          selected ? "border-primary bg-primary text-primary-foreground" : "border-input",
-                        )}
-                      >
-                        {selected ? <Check className="h-3 w-3" /> : null}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
             <form className="mt-6 space-y-4" onSubmit={onSubmit}>
               {askingForCode ? (
                 <FormField label="Authenticator or recovery code" htmlFor="twoFactorCode">
