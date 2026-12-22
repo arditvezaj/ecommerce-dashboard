@@ -1,5 +1,5 @@
-import { asBulkActionResult, requestJson } from "@/services/api-client";
-import type { BulkActionResult } from "@/types/api";
+import { asBulkActionResult, buildListQuery, requestJson } from "@/services/api-client";
+import type { BulkActionResult, PageRequest, PaginatedResponse } from "@/types/api";
 import type {
   AppSettings,
   AuditLog,
@@ -7,13 +7,27 @@ import type {
   PaymentMethod,
   Review,
   ShippingMethod,
+  ShippingRate,
+  ShippingZone,
   TaxRule,
   NotificationItem,
 } from "@/types/domain";
 
 export type UpsertTaxRuleInput = Omit<TaxRule, "id" | "createdAt" | "updatedAt">;
 export type UpsertShippingMethodInput = Omit<ShippingMethod, "id" | "createdAt" | "updatedAt">;
+/** The rates replace all current ones. */
+export type UpsertShippingZoneInput = Pick<ShippingZone, "name" | "countries" | "cities" | "active"> & {
+  rates: Array<Omit<ShippingRate, "id" | "shippingMethodName">>;
+};
 export type UpsertPaymentMethodInput = Omit<PaymentMethod, "id" | "createdAt" | "updatedAt">;
+
+export type TaxRuleSortField = "name" | "region" | "rate" | "active" | "updatedAt";
+export type ShippingMethodSortField = "name" | "price" | "estimatedDays" | "active" | "updatedAt";
+export type PaymentMethodSortField = "name" | "provider" | "active" | "updatedAt";
+
+export type PlatformListRequest<TSort extends string> = PageRequest<TSort> & {
+  active: "all" | "active" | "inactive";
+};
 
 export type SettingsOverview = {
   coupons: Coupon[];
@@ -30,10 +44,18 @@ export const defaultSettings: AppSettings = {
   storeName: "",
   storeDescription: "",
   supportEmail: "",
-  defaultCurrency: "USD",
+  defaultCurrency: "EUR",
   defaultWarehouseId: "",
   orderApprovalThreshold: 0,
   lowStockDigestEnabled: false,
+  taxMode: "PRODUCT",
+  returnWindowDays: 14,
+  abandonedCartEnabled: false,
+  abandonedCartHours: 24,
+  loyaltyEnabled: false,
+  loyaltyPointsPerUnit: 1,
+  loyaltyPointValue: 0.01,
+  referralPoints: 0,
 };
 
 function normalizeSettingsOverview(overview: Partial<SettingsOverview>): SettingsOverview {
@@ -52,6 +74,14 @@ function normalizeSettingsOverview(overview: Partial<SettingsOverview>): Setting
   };
 }
 
+/** These endpoints filter `active` as a boolean rather than by state name. */
+export function platformListQuery<TSort extends string>({ active, ...request }: PlatformListRequest<TSort>) {
+  return {
+    ...buildListQuery(request),
+    active: active === "all" ? undefined : active === "active",
+  };
+}
+
 export const settingsService = {
   async overview(): Promise<SettingsOverview> {
     const overview = await requestJson<Partial<SettingsOverview>>({
@@ -66,6 +96,13 @@ export const settingsService = {
       method: "PATCH",
       path: "/settings",
       body: input,
+    });
+  },
+
+  async listTaxRules(request: PlatformListRequest<TaxRuleSortField>): Promise<PaginatedResponse<TaxRule>> {
+    return requestJson<PaginatedResponse<TaxRule>>({
+      path: "/taxes",
+      query: platformListQuery(request),
     });
   },
 
@@ -94,6 +131,13 @@ export const settingsService = {
     return asBulkActionResult(response, [taxRuleId]);
   },
 
+  async listShippingMethods(request: PlatformListRequest<ShippingMethodSortField>): Promise<PaginatedResponse<ShippingMethod>> {
+    return requestJson<PaginatedResponse<ShippingMethod>>({
+      path: "/shipping-methods",
+      query: platformListQuery(request),
+    });
+  },
+
   async createShippingMethod(input: UpsertShippingMethodInput): Promise<ShippingMethod> {
     return requestJson<ShippingMethod, UpsertShippingMethodInput>({
       method: "POST",
@@ -117,6 +161,37 @@ export const settingsService = {
     });
 
     return asBulkActionResult(response, [methodId]);
+  },
+
+  async listShippingZones(): Promise<ShippingZone[]> {
+    return requestJson<ShippingZone[]>({ path: "/shipping-zones" });
+  },
+
+  async createShippingZone(input: UpsertShippingZoneInput): Promise<ShippingZone> {
+    return requestJson<ShippingZone, UpsertShippingZoneInput>({
+      method: "POST",
+      path: "/shipping-zones",
+      body: input,
+    });
+  },
+
+  async updateShippingZone(zoneId: string, input: UpsertShippingZoneInput): Promise<ShippingZone> {
+    return requestJson<ShippingZone, UpsertShippingZoneInput>({
+      method: "PATCH",
+      path: `/shipping-zones/${encodeURIComponent(zoneId)}`,
+      body: input,
+    });
+  },
+
+  async deleteShippingZone(zoneId: string): Promise<void> {
+    await requestJson<unknown>({ method: "DELETE", path: `/shipping-zones/${encodeURIComponent(zoneId)}` });
+  },
+
+  async listPaymentMethods(request: PlatformListRequest<PaymentMethodSortField>): Promise<PaginatedResponse<PaymentMethod>> {
+    return requestJson<PaginatedResponse<PaymentMethod>>({
+      path: "/payment-methods",
+      query: platformListQuery(request),
+    });
   },
 
   async createPaymentMethod(input: UpsertPaymentMethodInput): Promise<PaymentMethod> {

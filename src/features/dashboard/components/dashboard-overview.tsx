@@ -344,7 +344,9 @@ export function DashboardOverview() {
   const metricsQuery = useDashboardMetrics(range);
   const user = useAuthStore((state) => state.user);
   const { t } = useI18n();
-  const formatCurrency = useCurrencyFormatter();
+  const formatExactCurrency = useCurrencyFormatter();
+  // Headline figures read better without cents.
+  const formatCurrency = (value: number) => formatExactCurrency(Math.round(value));
   const { defaultCurrency } = useAppSettings();
   const data = metricsQuery.data;
   const rangeTitle = ranges.find((item) => item.value === range)?.title ?? "";

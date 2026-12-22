@@ -1,6 +1,7 @@
 "use client";
 
-import { createContext, useContext, useEffect, useMemo } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { createContext, useContext, useEffect, useMemo, useRef } from "react";
 import { localeOptions, translate, type Locale } from "@/i18n/translations";
 import { useUiStore } from "@/stores/ui-store";
 
@@ -20,6 +21,16 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     document.documentElement.lang = locale;
   }, [locale]);
+
+  // The API writes notifications and messages in the language we send, so refetch
+  // cached data when it changes (not on the first render).
+  const queryClient = useQueryClient();
+  const shownLocale = useRef(locale);
+  useEffect(() => {
+    if (shownLocale.current === locale) return;
+    shownLocale.current = locale;
+    void queryClient.invalidateQueries();
+  }, [locale, queryClient]);
 
   const value = useMemo<I18nContextValue>(
     () => ({

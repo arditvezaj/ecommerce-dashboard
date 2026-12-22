@@ -6,13 +6,17 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   Bell,
   Boxes,
+  ChartColumn,
   ChevronRight,
   CheckCircle2,
   ClipboardList,
   Contact,
+  FileText,
   FolderTree,
+  Gift,
   History,
   LayoutDashboard,
+  LifeBuoy,
   LogOut,
   Menu,
   Moon,
@@ -26,22 +30,23 @@ import {
   Star,
   Sun,
   TicketPercent,
+  Undo2,
   UserRound,
   Users,
   Warehouse,
   X,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { Dropdown } from "@/components/ui/dropdown";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ADMIN_ROUTES, type AdminRoute } from "@/constants/routes";
+import { ADMIN_ROUTES, routeTrail, type AdminRoute } from "@/constants/routes";
 import { canAccess } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
 import { authService } from "@/services/auth-service";
-import { useCurrentPermissions } from "@/features/auth/hooks/use-current-permissions";
+import { useCan, useCurrentPermissions, usePermissionsReady } from "@/features/auth/hooks/use-current-permissions";
 import { useSettingsOverview } from "@/features/settings/hooks/use-settings-overview";
 import { useAppSettings } from "@/features/settings/hooks/use-app-settings";
 import { useI18n } from "@/i18n/i18n-provider";
@@ -54,12 +59,17 @@ const routeIcons: Record<string, React.ComponentType<{ className?: string }>> = 
   Categories: FolderTree,
   Inventory: Warehouse,
   Orders: ClipboardList,
+  Returns: Undo2,
   Deals: TicketPercent,
+  "Gift cards": Gift,
   Reviews: Star,
+  Reports: ChartColumn,
   Profile: UserRound,
   Customers: Contact,
+  Support: LifeBuoy,
   Users,
   Permissions: ShieldCheck,
+  Content: FileText,
   Notifications: Bell,
   "Audit Logs": History,
   Settings,
@@ -115,19 +125,32 @@ function UserAvatar({ className }: { className?: string }) {
 function BrandMark({ collapsed = false }: { collapsed?: boolean }) {
   const { t } = useI18n();
   const { storeName, storeLogoUrl } = useAppSettings();
-  const brandName = storeName.trim() || "Ecommerce";
+  // Until settings arrive we don't know which logo to show; rendering the
+  // fallback first makes it flash before the store's own logo replaces it.
+  const canViewSettings = useCan("settings", "view");
+  const permissionsReady = usePermissionsReady();
+  const overviewPending = useSettingsOverview().isPending;
+  const settingsPending = !permissionsReady || (canViewSettings && overviewPending);
+  const brandName = storeName.trim() || "AG Market";
 
   return (
     <Link href="/dashboard" className="flex min-w-0 items-center gap-2.5">
-      <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white shadow-[0_0_0_3px_color-mix(in_srgb,var(--sidebar-primary)_25%,transparent)]">
-        {storeLogoUrl ? (
+      <span
+        className={cn(
+          "relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl",
+          // Blend into the sidebar while loading so no white tile flashes.
+          !settingsPending &&
+            "bg-white shadow-[0_0_0_3px_color-mix(in_srgb,var(--sidebar-primary)_25%,transparent)]",
+        )}
+      >
+        {settingsPending ? null : storeLogoUrl ? (
           // Uploaded logos can live on any host, so skip next/image's domain allow-list.
           // eslint-disable-next-line @next/next/no-img-element
           <img src={storeLogoUrl} alt={brandName} className="h-full w-full object-cover" />
         ) : (
           <Image
             src="/brand/app-icon.png"
-            alt={t("Ecommerce Admin")}
+            alt="AG Market"
             fill
             sizes="32px"
             className="object-cover"
@@ -352,7 +375,7 @@ function MobileSidebar({ routes }: { routes: readonly AdminRoute[] }) {
 function Breadcrumbs() {
   const pathname = usePathname();
   const { t } = useI18n();
-  const current = ADMIN_ROUTES.find((route) => route.href === pathname);
+  const trail = routeTrail(pathname).filter((route) => route.href !== "/dashboard");
 
   return (
     <nav aria-label={t("Breadcrumb")} className="flex min-w-0 items-center gap-1.5 text-sm">
@@ -362,12 +385,21 @@ function Breadcrumbs() {
       >
         {t("Dashboard")}
       </Link>
-      {current && current.href !== "/dashboard" ? (
-        <>
+      {trail.map((route, index) => (
+        <Fragment key={route.href}>
           <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground/60" />
-          <span className="truncate font-medium text-foreground">{t(current.label)}</span>
-        </>
-      ) : null}
+          {index < trail.length - 1 ? (
+            <Link
+              href={route.href}
+              className="truncate text-muted-foreground transition-colors hover:text-foreground"
+            >
+              {t(route.label)}
+            </Link>
+          ) : (
+            <span className="truncate font-medium text-foreground">{t(route.label)}</span>
+          )}
+        </Fragment>
+      ))}
     </nav>
   );
 }
@@ -529,7 +561,7 @@ function NotificationsMenu({ routes }: { routes: readonly AdminRoute[] }) {
                 </div>
               </Link>
             ))}
-            {pendingReviews.map((review) => (
+            {pendingReviews.slice(0, 3).map((review) => (
               <Link
                 key={review.id}
                 href={reviewsHref}
@@ -551,6 +583,14 @@ function NotificationsMenu({ routes }: { routes: readonly AdminRoute[] }) {
               </p>
             ) : null}
           </div>
+          {routes.some((route) => route.href === "/notifications") ? (
+            <Link
+              href="/notifications"
+              className="mt-1 block rounded-lg px-3 py-2 text-center text-sm font-medium text-primary transition-colors hover:bg-muted"
+            >
+              {t("View all")}
+            </Link>
+          ) : null}
           <div className="mt-1 border-t border-border px-3 py-2 text-xs text-muted-foreground">
             <span className="inline-flex items-center gap-1.5">
               <CheckCircle2 className="h-3.5 w-3.5 text-success" />

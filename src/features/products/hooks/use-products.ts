@@ -23,9 +23,18 @@ export function useAllProducts() {
   });
 }
 
+/** The first matches for a product picker; idle until something is typed. */
+export function useProductSearch(term: string) {
+  return useQuery({
+    queryKey: queryKeys.products.search(term),
+    queryFn: async () => (await productsService.list({ page: 1, pageSize: 10, search: term })).data,
+    enabled: term.length > 0,
+  });
+}
+
 export function useProductMutations() {
   const queryClient = useQueryClient();
-  const invalidate = () => queryClient.invalidateQueries({ queryKey: queryKeys.products.lists() });
+  const invalidate = () => queryClient.invalidateQueries({ queryKey: queryKeys.products.all() });
 
   return {
     createProduct: useMutation({
@@ -70,6 +79,16 @@ export function useProductMutations() {
         context?.previous.forEach(([key, data]) => queryClient.setQueryData(key, data));
       },
       onSettled: invalidate,
+    }),
+    importProducts: useMutation({
+      mutationFn: ({ file, dryRun }: { file: File; dryRun: boolean }) => productsService.importCsv(file, dryRun),
+      onSuccess: (result) => {
+        if (!result.dryRun) {
+          queryClient.invalidateQueries({ queryKey: queryKeys.inventory.lists() });
+          queryClient.invalidateQueries({ queryKey: queryKeys.inventory.movements() });
+          return invalidate();
+        }
+      },
     }),
     exportProducts: useMutation({
       mutationFn: (request: ProductListRequest) => productsService.exportCsv(request),

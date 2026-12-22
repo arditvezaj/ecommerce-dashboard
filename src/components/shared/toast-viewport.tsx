@@ -54,7 +54,7 @@ function ToastItem({ toast }: { toast: ToastMessage }) {
         <div className="min-w-0 flex-1 pt-0.5">
           <p className="text-sm font-semibold leading-5">{t(toast.title)}</p>
           {toast.description ? (
-            <p className="mt-1 text-sm leading-5 text-muted-foreground">
+            <p className="mt-1 whitespace-pre-line text-sm leading-5 text-muted-foreground">
               {t(toast.description)}
             </p>
           ) : null}
@@ -83,8 +83,9 @@ function ToastItem({ toast }: { toast: ToastMessage }) {
 export function ToastViewport() {
   const toasts = useToastStore((state) => state.toasts);
 
+  // At the top: dialogs keep their save buttons at the bottom.
   return (
-    <div className="pointer-events-none fixed inset-x-3 bottom-3 z-60 flex flex-col gap-2 sm:inset-x-auto sm:bottom-5 sm:right-5 sm:w-[min(24rem,calc(100vw-2rem))]">
+    <div className="pointer-events-none fixed inset-x-3 top-3 z-60 mx-auto flex max-w-sm flex-col gap-2">
       {toasts.map((toast) => (
         <ToastItem key={toast.id} toast={toast} />
       ))}

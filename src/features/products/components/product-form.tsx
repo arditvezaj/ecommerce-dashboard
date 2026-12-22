@@ -9,16 +9,24 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { FormField } from "@/components/shared/form-field";
+import { TaxClassInput } from "@/components/shared/tax-class-input";
 import { ImageUploader } from "@/components/shared/image-uploader";
+import { cleanTranslations, TranslationsEditor, type TranslationFieldConfig } from "@/components/shared/translations-editor";
 import { useI18n } from "@/i18n/i18n-provider";
+import { parseVariants, VARIANT_LINE_FORMAT, variantToLine } from "@/lib/product-variants";
 import { slugify } from "@/lib/utils";
 import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import { productFormSchema, type ProductFormValues } from "@/schemas/product";
 import type { UpsertProductInput } from "@/services/products-service";
-import type { Brand, Category, Product, ProductVariant } from "@/types/domain";
+import type { Brand, Category, Product, ProductTranslationField } from "@/types/domain";
 
-const variantToLine = (variant: ProductVariant) =>
-  [variant.name, variant.sku, variant.size ?? "", variant.color ?? "", String(variant.stockQuantity)].join("|");
+const translationFields: ReadonlyArray<TranslationFieldConfig<ProductTranslationField>> = [
+  { name: "name", label: "Name" },
+  { name: "shortDescription", label: "Short description" },
+  { name: "description", label: "Description", multiline: true },
+  { name: "seoTitle", label: "SEO title" },
+  { name: "seoDescription", label: "SEO description", multiline: true },
+];
 
 const imageValueToArray = (value: string | undefined) =>
   value
@@ -38,9 +46,13 @@ const productToFormValues = (product?: Product): ProductFormValues => ({
   basePrice: product?.basePrice ?? 0,
   discountPrice: product?.discountPrice,
   costPrice: product?.costPrice ?? 0,
-  taxRate: product?.taxRate ?? 0.08,
+  taxRate: product?.taxRate ?? 8,
   imageUrls: product?.images.map((image) => image.url).join("\n") ?? "/next.svg",
   variantsText: product?.variants.map(variantToLine).join("\n") ?? "Default|SKU-DEFAULT|||0",
+  barcode: product?.barcode ?? "",
+  weightGrams: product?.weightGrams ?? null,
+  taxClass: product?.taxClass ?? "standard",
+  translations: product?.translations ?? {},
   stockQuantity: product?.stockQuantity ?? 0,
   lowStockThreshold: product?.lowStockThreshold ?? 5,
   availability: product?.availability ?? "available",
@@ -50,25 +62,8 @@ const productToFormValues = (product?: Product): ProductFormValues => ({
   seoDescription: product?.seoDescription ?? "",
 });
 
-const parseVariants = (value: string | undefined): ProductVariant[] => {
-  const lines = value?.split("\n").map((line) => line.trim()).filter(Boolean) ?? [];
-
-  return lines.map((line, index) => {
-    const [name = `Variant ${index + 1}`, sku = `SKU-${index + 1}`, size, color, stock = "0"] =
-      line.split("|");
-    return {
-      id: crypto.randomUUID(),
-      name,
-      sku,
-      size: size || undefined,
-      color: color || undefined,
-      stockQuantity: Number.parseInt(stock, 10) || 0,
-    };
-  });
-};
-
-const formValuesToProductInput = (values: ProductFormValues): UpsertProductInput => {
-  const variants = parseVariants(values.variantsText);
+const formValuesToProductInput = (values: ProductFormValues, product?: Product): UpsertProductInput => {
+  const variants = parseVariants(values.variantsText, product?.variants);
   const stockQuantity =
     variants.length > 0
       ? variants.reduce((total, variant) => total + variant.stockQuantity, 0)
@@ -93,6 +88,10 @@ const formValuesToProductInput = (values: ProductFormValues): UpsertProductInput
       .filter(Boolean)
       .map((url, index) => ({ id: crypto.randomUUID(), url, alt: `${values.name} image ${index + 1}` })),
     variants,
+    barcode: values.barcode || null,
+    weightGrams: values.weightGrams,
+    taxClass: values.taxClass || "standard",
+    translations: cleanTranslations(values.translations),
     stockQuantity,
     lowStockThreshold: values.lowStockThreshold,
     availability: stockQuantity === 0 ? "unavailable" : values.availability,
@@ -123,6 +122,7 @@ export function ProductForm({
     defaultValues: productToFormValues(product),
   });
   const imageUrls = useWatch({ control: form.control, name: "imageUrls" });
+  const translations = useWatch({ control: form.control, name: "translations" });
   const { t } = useI18n();
 
   useUnsavedChanges(form.formState.isDirty && !form.formState.isSubmitting);
@@ -132,7 +132,7 @@ export function ProductForm({
   }, [form, product]);
 
   const submit = form.handleSubmit(async (values) => {
-    await onSubmit(formValuesToProductInput(values));
+    await onSubmit(formValuesToProductInput(values, product));
     form.reset(values);
   });
 
@@ -211,7 +211,7 @@ export function ProductForm({
         <FormField label="Cost price" htmlFor="costPrice" error={form.formState.errors.costPrice?.message}>
           <Input id="costPrice" type="number" step="0.01" {...form.register("costPrice", { valueAsNumber: true })} />
         </FormField>
-        <FormField label="Tax rate" htmlFor="taxRate" error={form.formState.errors.taxRate?.message}>
+        <FormField label="Tax rate (%)" htmlFor="taxRate" error={form.formState.errors.taxRate?.message}>
           <Input id="taxRate" type="number" step="0.01" {...form.register("taxRate", { valueAsNumber: true })} />
         </FormField>
         <FormField label="Stock quantity" htmlFor="stockQuantity" error={form.formState.errors.stockQuantity?.message}>
@@ -219,6 +219,23 @@ export function ProductForm({
         </FormField>
         <FormField label="Low stock threshold" htmlFor="lowStockThreshold" error={form.formState.errors.lowStockThreshold?.message}>
           <Input id="lowStockThreshold" type="number" {...form.register("lowStockThreshold", { valueAsNumber: true })} />
+        </FormField>
+        <FormField label="Barcode (EAN/UPC)" htmlFor="barcode" error={form.formState.errors.barcode?.message}>
+          <Input id="barcode" {...form.register("barcode")} />
+        </FormField>
+        <FormField label="Weight (grams)" htmlFor="weightGrams" error={form.formState.errors.weightGrams?.message}>
+          <Input
+            id="weightGrams"
+            type="number"
+            min={0}
+            step={1}
+            {...form.register("weightGrams", {
+              setValueAs: (value) => (value === "" || value === null ? null : Number(value)),
+            })}
+          />
+        </FormField>
+        <FormField label="Tax class" htmlFor="taxClass" error={form.formState.errors.taxClass?.message}>
+          <TaxClassInput id="taxClass" {...form.register("taxClass")} />
         </FormField>
         <FormField label="Status" htmlFor="status" error={form.formState.errors.status?.message}>
           <Select id="status" {...form.register("status")}>
@@ -263,13 +280,19 @@ export function ProductForm({
       <FormField label="Variants" htmlFor="variantsText" error={form.formState.errors.variantsText?.message}>
         <Textarea
           id="variantsText"
-          placeholder="Name|SKU|size|color|stock"
+          placeholder={VARIANT_LINE_FORMAT}
           {...form.register("variantsText")}
         />
       </FormField>
       <FormField label="SEO description" htmlFor="seoDescription" error={form.formState.errors.seoDescription?.message}>
         <Textarea id="seoDescription" {...form.register("seoDescription")} />
       </FormField>
+      <TranslationsEditor
+        idPrefix="product"
+        fields={translationFields}
+        value={translations}
+        onChange={(value) => form.setValue("translations", value, { shouldDirty: true })}
+      />
       <label className="flex items-center gap-2 text-sm">
         <Checkbox {...form.register("featured")} />
         {t("Featured product")}

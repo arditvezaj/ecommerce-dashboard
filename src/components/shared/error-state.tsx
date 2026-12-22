@@ -15,7 +15,7 @@ export function ErrorState({ error }: { error: unknown }) {
       </span>
       <div className="min-w-0">
         <p className="text-sm font-semibold text-foreground">{t("Something went wrong")}</p>
-        <p className="mt-0.5 text-sm text-muted-foreground">{getErrorMessage(error)}</p>
+        <p className="mt-0.5 whitespace-pre-line text-sm text-muted-foreground">{getErrorMessage(error)}</p>
         {requestId ? (
           <p className="mt-2 font-mono text-xs text-muted-foreground">
             {t("Request ID")}: {requestId}

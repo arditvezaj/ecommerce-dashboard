@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/query-keys";
+import type { Warehouse } from "@/types/domain";
 import {
   inventoryService,
   type InventoryListRequest,
@@ -22,6 +23,9 @@ export function useWarehouses() {
     staleTime: 1000 * 60 * 10,
   });
 }
+
+/** New stock operations are refused in closed warehouses. */
+export const isOpenWarehouse = (warehouse: Warehouse) => warehouse.active !== false;
 
 export function useStockMovements(productId?: string) {
   return useQuery({

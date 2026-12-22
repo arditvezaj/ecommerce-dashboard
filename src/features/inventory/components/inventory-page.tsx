@@ -1,6 +1,16 @@
 "use client";
 
-import { FileDown, History, PackageCheck, SlidersHorizontal, Warehouse } from "lucide-react";
+import {
+  ArrowLeftRight,
+  ClipboardList,
+  FileDown,
+  History,
+  PackageCheck,
+  ShoppingCart,
+  SlidersHorizontal,
+  Truck,
+  Warehouse,
+} from "lucide-react";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -8,6 +18,7 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table";
 import { ErrorState } from "@/components/shared/error-state";
+import { LinkButton } from "@/components/shared/link-button";
 import { PageHeader } from "@/components/shared/page-header";
 import { Pagination } from "@/components/shared/pagination";
 import { PermissionGate } from "@/components/shared/permission-gate";
@@ -109,6 +120,24 @@ export function InventoryPage() {
           </>
         }
       />
+      <nav className="flex flex-wrap gap-2 px-4 pt-4 sm:px-8" aria-label={t("Stock operations")}>
+        <LinkButton href="/inventory/purchase-orders">
+          <ShoppingCart className="h-4 w-4" />
+          {t("Purchase orders")}
+        </LinkButton>
+        <LinkButton href="/inventory/suppliers">
+          <Truck className="h-4 w-4" />
+          {t("Suppliers")}
+        </LinkButton>
+        <LinkButton href="/inventory/transfers">
+          <ArrowLeftRight className="h-4 w-4" />
+          {t("Stock transfers")}
+        </LinkButton>
+        <LinkButton href="/inventory/stock-counts">
+          <ClipboardList className="h-4 w-4" />
+          {t("Stock counts")}
+        </LinkButton>
+      </nav>
       <div className="space-y-6 px-4 pb-8 pt-4 sm:px-8">
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
           <MetricChip label="Visible stock" value={formatNumber(totalVisibleStock)} tone="teal" />

@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, FileDown, Pencil, Plus, Star, Trash2, X } from "lucide-react";
+import { Check, Eye, FileDown, Pencil, Plus, Star, Trash2, X } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -15,6 +15,7 @@ import { PermissionGate } from "@/components/shared/permission-gate";
 import { RouteGuard } from "@/components/shared/route-guard";
 import { MetricChip } from "@/components/shared/section-panel";
 import { StatusBadge } from "@/components/shared/status-badge";
+import { ReviewDetailDialog } from "@/features/reviews/components/review-detail-dialog";
 import { ReviewForm } from "@/features/reviews/components/review-form";
 import { useReviewMutations, useReviews } from "@/features/reviews/hooks/use-reviews";
 import { useAllProducts } from "@/features/products/hooks/use-products";
@@ -38,6 +39,7 @@ export function ReviewsPage() {
   });
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [editingReview, setEditingReview] = useState<Review | undefined>();
+  const [viewedReview, setViewedReview] = useState<Review | null>(null);
   const [formOpen, setFormOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const reviewsQuery = useReviews(request);
@@ -45,6 +47,8 @@ export function ReviewsPage() {
   const mutations = useReviewMutations();
   const pushToast = useToastStore((state) => state.pushToast);
   const { t } = useI18n();
+
+  const statusPending = mutations.setReviewStatus.isPending || mutations.bulkSetReviewStatus.isPending;
 
   const setReviewStatus = useCallback((reviewId: string, status: ReviewStatus) => {
     mutations.setReviewStatus.mutate(
@@ -92,7 +96,7 @@ export function ReviewsPage() {
       {
         id: "comment",
         header: "Comment",
-        cell: (review) => <span className="line-clamp-2 text-sm text-muted-foreground">{review.comment}</span>,
+        cell: (review) => <span className="line-clamp-2 text-sm text-muted-foreground">{review.comment}{review.images?.length ? ` (${t("Photos")}: ${review.images.length})` : ""}</span>,
       },
       {
         id: "updated",
@@ -105,29 +109,33 @@ export function ReviewsPage() {
         header: "Actions",
         cell: (review) => (
           <div className="flex justify-end gap-2">
+            <Button type="button" variant="outline" size="sm" onClick={() => setViewedReview(review)}>
+              <Eye className="h-4 w-4" />
+              View
+            </Button>
             <PermissionGate module="reviews" action="approve">
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
-                disabled={review.status === "approved"}
+                disabled={statusPending || review.status === "approved"}
                 onClick={() => setReviewStatus(review.id, "approved")}
               >
                 <Check className="h-4 w-4" />
                 Approve
               </Button>
-            </PermissionGate>
-            <PermissionGate module="reviews" action="update">
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
-                disabled={review.status === "rejected"}
+                disabled={statusPending || review.status === "rejected"}
                 onClick={() => setReviewStatus(review.id, "rejected")}
               >
                 <X className="h-4 w-4" />
                 Reject
               </Button>
+            </PermissionGate>
+            <PermissionGate module="reviews" action="update">
               <Button
                 type="button"
                 variant="outline"
@@ -161,7 +169,7 @@ export function ReviewsPage() {
         className: "text-right",
       },
     ],
-    [setReviewStatus],
+    [setReviewStatus, statusPending, t],
   );
 
   const submitReview = async (input: Parameters<typeof mutations.createReview.mutateAsync>[0]) => {
@@ -300,13 +308,11 @@ export function ReviewsPage() {
             </span>
             <div className="flex flex-wrap gap-2">
               <PermissionGate module="reviews" action="approve">
-                <Button type="button" variant="outline" size="sm" onClick={() => bulkSetStatus("approved")}>
+                <Button type="button" variant="outline" size="sm" disabled={statusPending} onClick={() => bulkSetStatus("approved")}>
                   <Check className="h-4 w-4" />
                   Approve
                 </Button>
-              </PermissionGate>
-              <PermissionGate module="reviews" action="update">
-                <Button type="button" variant="outline" size="sm" onClick={() => bulkSetStatus("rejected")}>
+                <Button type="button" variant="outline" size="sm" disabled={statusPending} onClick={() => bulkSetStatus("rejected")}>
                   <X className="h-4 w-4" />
                   Reject
                 </Button>
@@ -362,6 +368,7 @@ export function ReviewsPage() {
           }}
         />
       </Dialog>
+      {viewedReview ? <ReviewDetailDialog review={viewedReview} onClose={() => setViewedReview(null)} /> : null}
       <ConfirmDialog
         open={deleteOpen}
         title="Delete reviews"

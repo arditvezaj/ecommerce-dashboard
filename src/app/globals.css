@@ -280,7 +280,7 @@ textarea:disabled,
 @keyframes toast-slide-in {
   from {
     opacity: 0;
-    transform: translate3d(0, 10px, 0) scale(0.98);
+    transform: translate3d(0, -10px, 0) scale(0.98);
   }
 
   to {

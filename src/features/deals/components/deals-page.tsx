@@ -24,11 +24,15 @@ import type { DealListRequest, DealSortField } from "@/services/deals-service";
 import { useToastStore } from "@/stores/toast-store";
 import type { AppSettings, Coupon } from "@/types/domain";
 
-const dealTypes: Array<Coupon["type"] | "all"> = ["all", "percentage", "fixed"];
+const dealTypes: Array<Coupon["type"] | "all"> = ["all", "percentage", "fixed", "free_shipping"];
 const activeStates: Array<DealListRequest["active"]> = ["all", "active", "inactive"];
 
-const formatDealValue = (deal: Coupon, currency: AppSettings["defaultCurrency"]) =>
-  deal.type === "percentage" ? `${deal.value}%` : formatCurrency(deal.value, currency);
+const formatDealValue = (deal: Coupon, currency: AppSettings["defaultCurrency"], t: (key: string) => string) => {
+  if (deal.type === "free_shipping") {
+    return t("Free delivery");
+  }
+  return deal.type === "percentage" ? `${deal.value}%` : formatCurrency(deal.value, currency);
+};
 
 const formatDealWindow = (deal: Coupon, t: (key: string) => string) => {
   if (!deal.startsAt && !deal.endsAt) {
@@ -83,7 +87,7 @@ export function DealsPage() {
         header: "Value",
         sortable: "value",
         cell: (deal) => (
-          <span className="font-semibold text-primary">{formatDealValue(deal, defaultCurrency)}</span>
+          <span className="font-semibold text-primary">{formatDealValue(deal, defaultCurrency, t)}</span>
         ),
       },
       {
@@ -280,7 +284,7 @@ export function DealsPage() {
           >
             {dealTypes.map((type) => (
               <option key={type} value={type}>
-                {type === "all" ? "All types" : type}
+                {type === "all" ? "All types" : type === "free_shipping" ? "Free delivery" : type}
               </option>
             ))}
           </Select>
@@ -292,11 +296,11 @@ export function DealsPage() {
             </span>
             <div className="flex flex-wrap gap-2">
               <PermissionGate module="coupons" action="update">
-                <Button type="button" variant="outline" size="sm" onClick={() => bulkSetActive(true)}>
+                <Button type="button" variant="outline" size="sm" disabled={mutations.bulkSetDealActive.isPending} onClick={() => bulkSetActive(true)}>
                   <Power className="h-4 w-4" />
                   Activate
                 </Button>
-                <Button type="button" variant="outline" size="sm" onClick={() => bulkSetActive(false)}>
+                <Button type="button" variant="outline" size="sm" disabled={mutations.bulkSetDealActive.isPending} onClick={() => bulkSetActive(false)}>
                   <PowerOff className="h-4 w-4" />
                   Pause
                 </Button>

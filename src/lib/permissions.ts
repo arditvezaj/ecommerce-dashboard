@@ -27,7 +27,8 @@ const roleAliases = {
   administrator: "Administrator",
   manager: "Manager",
   worker: "Worker",
-  user: "User",
+  intern: "Intern",
+  user: "Intern",
 } as const;
 
 type MatrixRoleName = keyof typeof ROLE_PERMISSION_MATRIX;
@@ -62,7 +63,7 @@ export function normalizePermissionMap(permissionMap: Partial<PermissionMap> | u
 export function isAdministratorUser(user: Pick<User, "email" | "roleName"> | null | undefined) {
   return (
     normalizeRoleName(user?.roleName) === "Administrator" ||
-    user?.email?.trim().toLowerCase() === "admin@example.test"
+    user?.email?.trim().toLowerCase() === "admin@ag-market.com"
   );
 }
 
@@ -107,7 +108,9 @@ export function canAccess(
   moduleKey: ModuleKey,
   action: PermissionAction,
 ) {
-  return Boolean(permissionMap?.[moduleKey]?.includes(action));
+  // Like the API: `manage` covers the whole module.
+  const actions = permissionMap?.[moduleKey];
+  return Boolean(actions?.includes(action) || actions?.includes("manage"));
 }
 
 export function canAccessRequirement(

@@ -3,8 +3,8 @@ import { AppProviders } from "@/components/shared/app-providers";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Ecommerce Admin",
-  description: "Operational e-commerce administration dashboard.",
+  title: "AG Market Admin",
+  description: "AG Market administration dashboard for catalog, orders, inventory and staff.",
   icons: {
     icon: [
       { url: "/favicon.ico" },
@@ -22,7 +22,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="sq" suppressHydrationWarning>
       <body>
         <AppProviders>{children}</AppProviders>
       </body>

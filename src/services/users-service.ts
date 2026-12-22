@@ -37,6 +37,15 @@ export const usersService = {
     return normalizeUserPage(response);
   },
 
+  /** One staff member (users:view), e.g. to name who asked for a refund. */
+  async detail(userId: EntityId): Promise<User> {
+    const response = await requestJson<ApiUser>({
+      path: `/users/${encodeURIComponent(userId)}`,
+    });
+
+    return normalizeUser(response);
+  },
+
   async create(input: UpsertUserInput): Promise<User> {
     const user = await requestJson<ApiUser, UpsertUserInput>({
       method: "POST",
@@ -75,6 +84,14 @@ export const usersService = {
     });
 
     return normalizeUser(user);
+  },
+
+  /** Turns two-factor off for someone who lost their phone and recovery codes (users:manage). */
+  async resetTwoFactor(userId: EntityId): Promise<void> {
+    await requestJson<unknown>({
+      method: "POST",
+      path: `/users/${encodeURIComponent(userId)}/reset-2fa`,
+    });
   },
 
   async updateOverrides(

@@ -24,6 +24,13 @@ export function useCustomerDetail(customerId?: EntityId) {
   });
 }
 
+export function useCustomerPoints(customerId: EntityId) {
+  return useQuery({
+    queryKey: queryKeys.customers.points(customerId),
+    queryFn: () => customersService.points(customerId),
+  });
+}
+
 export function useCustomerMutations() {
   const queryClient = useQueryClient();
   // Refreshes both the list and any open customer detail.
@@ -38,6 +45,11 @@ export function useCustomerMutations() {
     setAccountStatus: useMutation({
       mutationFn: ({ customerId, accountStatus }: { customerId: EntityId; accountStatus: AccountStatus }) =>
         customersService.setAccountStatus(customerId, accountStatus),
+      onSuccess: invalidate,
+    }),
+    adjustPoints: useMutation({
+      mutationFn: ({ customerId, points, note }: { customerId: EntityId; points: number; note: string }) =>
+        customersService.adjustPoints(customerId, { points, note }),
       onSuccess: invalidate,
     }),
     exportCustomers: useMutation({

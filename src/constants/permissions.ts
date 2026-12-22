@@ -30,14 +30,13 @@ const withPermissions = (
 const allActions = [...PERMISSION_ACTIONS];
 
 export const ROLE_PERMISSION_MATRIX: Record<RoleName, PermissionMap> = {
-  User: withPermissions({
-    dashboard: ["view"],
-    profile: ["view"],
+  // Mirrors the backend's INTERN_PERMISSIONS: read-only staff.
+  Intern: withPermissions({
+    profile: ["view", "update"],
     products: ["view"],
+    inventory: ["view"],
     orders: ["view"],
-    reviews: ["view", "create"],
-    notifications: ["view"],
-    settings: ["view"],
+    notifications: ["view", "update"],
   }),
   Worker: withPermissions({
     dashboard: ["view"],
@@ -46,9 +45,10 @@ export const ROLE_PERMISSION_MATRIX: Record<RoleName, PermissionMap> = {
     categories: ["view"],
     inventory: ["view", "update"],
     orders: ["view", "update"],
-    reviews: ["view", "update"],
+    reviews: ["view", "approve"],
     notifications: ["view", "update"],
     auditLogs: ["view"],
+    support: ["view", "update"],
   }),
   Manager: withPermissions({
     dashboard: ["view", "export"],
@@ -68,6 +68,9 @@ export const ROLE_PERMISSION_MATRIX: Record<RoleName, PermissionMap> = {
     notifications: ["view", "create", "update", "delete"],
     auditLogs: ["view", "export"],
     settings: ["view", "update"],
+    reports: ["view", "export"],
+    support: ["view", "create", "update"],
+    content: ["view", "create", "update"],
   }),
   Administrator: withPermissions(
     MODULE_KEYS.reduce((accumulator, module) => {
@@ -78,7 +81,7 @@ export const ROLE_PERMISSION_MATRIX: Record<RoleName, PermissionMap> = {
 };
 
 export const ROLE_DESCRIPTIONS: Record<RoleName, string> = {
-  User: "Customer-facing account with limited self-service permissions.",
+  Intern: "Read-only staff: can look up orders, products, and stock. Extra permissions are granted per user.",
   Worker: "Operations staff for inventory, fulfilment, and day-to-day order handling.",
   Manager: "Team lead with approval, export, and cross-module management access.",
   Administrator: "Full platform access, including roles, permission overrides, and settings.",

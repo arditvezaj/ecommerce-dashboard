@@ -26,10 +26,8 @@ export type PaginatedResponse<TItem> = {
   meta: PageMeta;
 };
 
-export type ValidationIssue = {
-  field: string;
-  message: string;
-};
+/** One problem with the submitted data, already in the dashboard language (Accept-Language). */
+export type ValidationIssue = string;
 
 export type ApiErrorCode =
   | "UNAUTHORIZED"
@@ -41,6 +39,9 @@ export type ApiErrorCode =
 
 export type ApiErrorResponse = {
   code: ApiErrorCode;
+  /** Stable identifier of the exact error, e.g. "brand.notFound"; the same in every language. */
+  errorKey?: string;
+  /** Human-readable, in the language sent as Accept-Language. */
   message: string;
   issues?: ValidationIssue[];
   requestId?: string;

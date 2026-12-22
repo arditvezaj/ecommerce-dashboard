@@ -54,6 +54,15 @@ export const reviewsService = {
     });
   },
 
+  /** The public answer below the review. */
+  async reply(reviewId: EntityId, reply: string): Promise<Review> {
+    return requestJson<Review, { reply: string }>({
+      method: "POST",
+      path: `/reviews/${encodeURIComponent(reviewId)}/reply`,
+      body: { reply },
+    });
+  },
+
   async bulkSetStatus(reviewIds: readonly EntityId[], status: ReviewStatus): Promise<BulkActionResult> {
     const response = await requestJson<
       BulkActionResult,

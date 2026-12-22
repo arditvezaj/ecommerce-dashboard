@@ -10,11 +10,17 @@ import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { FormField } from "@/components/shared/form-field";
 import { ImageUploader } from "@/components/shared/image-uploader";
+import { cleanTranslations, TranslationsEditor } from "@/components/shared/translations-editor";
 import { useI18n } from "@/i18n/i18n-provider";
 import { slugify } from "@/lib/utils";
 import { brandFormSchema, categoryFormSchema, type BrandFormValues, type CategoryFormValues } from "@/schemas/category";
 import type { UpsertBrandInput, UpsertCategoryInput } from "@/services/catalog-service";
 import type { Brand, Category } from "@/types/domain";
+
+const categoryTranslationFields = [
+  { name: "name", label: "Name" },
+  { name: "description", label: "Description", multiline: true },
+] as const;
 
 export function CategoryForm({
   category,
@@ -39,9 +45,11 @@ export function CategoryForm({
       imageUrl: category?.imageUrl ?? "",
       active: category?.active ?? true,
       displayOrder: category?.displayOrder ?? 0,
+      translations: category?.translations ?? {},
     },
   });
   const imageUrl = useWatch({ control: form.control, name: "imageUrl" });
+  const translations = useWatch({ control: form.control, name: "translations" });
   const { t } = useI18n();
 
   useEffect(() => {
@@ -53,6 +61,7 @@ export function CategoryForm({
       imageUrl: category?.imageUrl ?? "",
       active: category?.active ?? true,
       displayOrder: category?.displayOrder ?? 0,
+      translations: category?.translations ?? {},
     });
   }, [category, form]);
 
@@ -64,6 +73,7 @@ export function CategoryForm({
           ...values,
           parentId: values.parentId || undefined,
           imageUrl: values.imageUrl || undefined,
+          translations: cleanTranslations(values.translations),
         }),
       )}
     >
@@ -112,6 +122,12 @@ export function CategoryForm({
       <FormField label="Display order" htmlFor="category-order" error={form.formState.errors.displayOrder?.message}>
         <Input id="category-order" type="number" {...form.register("displayOrder", { valueAsNumber: true })} />
       </FormField>
+      <TranslationsEditor
+        idPrefix="category"
+        fields={categoryTranslationFields}
+        value={translations}
+        onChange={(value) => form.setValue("translations", value, { shouldDirty: true })}
+      />
       <label className="flex items-center gap-2 text-sm">
         <Checkbox {...form.register("active")} />
         {t("Active")}

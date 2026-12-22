@@ -6,20 +6,24 @@ import {
   Monitor,
   Moon,
   Languages,
+  ScrollText,
   Settings2,
   Star,
   Sun,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/shared/error-state";
 import { PageHeader } from "@/components/shared/page-header";
 import { PermissionGate } from "@/components/shared/permission-gate";
 import { MetricChip, SectionPanel, VisualRow } from "@/components/shared/section-panel";
 import { RouteGuard } from "@/components/shared/route-guard";
 import { StatusBadge } from "@/components/shared/status-badge";
+import { ListPreview } from "@/features/settings/components/list-preview";
 import { PlatformManagementPanels } from "@/features/settings/components/platform-management-panels";
 import { SettingsForm } from "@/features/settings/components/settings-form";
+import { StoreRulesForm } from "@/features/settings/components/store-rules-form";
 import { useSettingsMutations, useSettingsOverview } from "@/features/settings/hooks/use-settings-overview";
 import { useWarehouses } from "@/features/inventory/hooks/use-inventory";
 import { useI18n } from "@/i18n/i18n-provider";
@@ -93,7 +97,7 @@ export function SettingsPage() {
           icon={Languages}
           tone="sky"
         >
-          <div className="grid gap-3 p-4 md:grid-cols-3">
+          <div className="grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-4">
             {localeOptions.map((option) => {
               const active = locale === option.value;
 
@@ -118,6 +122,15 @@ export function SettingsPage() {
             })}
           </div>
         </SectionPanel>
+        {overviewQuery.isLoading ? (
+          <>
+            <Skeleton className="h-96 rounded-2xl" />
+            <div className="grid gap-6 xl:grid-cols-2">
+              <Skeleton className="h-80 rounded-2xl" />
+              <Skeleton className="h-80 rounded-2xl" />
+            </div>
+          </>
+        ) : null}
         {overviewQuery.data ? (
           <>
             <SectionPanel
@@ -159,63 +172,90 @@ export function SettingsPage() {
                 </PermissionGate>
               </div>
             </SectionPanel>
+            <PermissionGate module="settings" action="update">
+              <SectionPanel
+                title="Taxes, returns and loyalty"
+                description="Rules the shop applies to every order."
+                icon={ScrollText}
+                tone="indigo"
+              >
+                <div className="p-4">
+                  <StoreRulesForm
+                    settings={overviewQuery.data.settings}
+                    pending={mutations.updateSettings.isPending}
+                    onSubmit={async (values) => {
+                      await mutations.updateSettings.mutateAsync(values);
+                      pushToast({ tone: "success", title: "Settings saved" });
+                    }}
+                  />
+                </div>
+              </SectionPanel>
+            </PermissionGate>
             <PlatformManagementPanels
               coupons={overviewQuery.data.coupons}
               taxRules={overviewQuery.data.taxRules}
               shippingMethods={overviewQuery.data.shippingMethods}
               paymentMethods={overviewQuery.data.paymentMethods}
             />
-            <SectionPanel
-              title="Reviews and ratings"
-              description="Moderate incoming product feedback before it appears publicly."
-              icon={Star}
-              tone="amber"
-            >
-              <div className="grid gap-3 p-4">
-                {overviewQuery.data.reviews.map((review) => (
-                  <VisualRow
-                    key={review.id}
-                    icon={Star}
-                    tone="amber"
-                    title={review.productName}
-                    description={`${review.authorName} / ${review.rating} ${t("stars")} / ${review.comment}`}
-                    meta={<StatusBadge value={review.status} />}
-                    action={
-                      <PermissionGate module="reviews" action="approve">
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          disabled={review.status === "approved" || mutations.approveReview.isPending}
-                          onClick={() =>
-                            mutations.approveReview.mutate(review.id, {
-                              onSuccess: () => pushToast({ tone: "success", title: "Review approved" }),
-                            })
-                          }
-                        >
-                          <Check className="h-4 w-4" />
-                          {t("Approve")}
-                        </Button>
-                      </PermissionGate>
-                    }
-                  />
-                ))}
-              </div>
-            </SectionPanel>
-            <SectionPanel title="Notifications" description="Operational alerts and admin messages." icon={Bell} tone="sky">
-              <div className="grid gap-3 p-4">
-                {overviewQuery.data.notifications.map((notification) => (
-                  <VisualRow
-                    key={notification.id}
-                    icon={Bell}
-                    tone="sky"
-                    title={notification.title}
-                    description={notification.message}
-                    meta={<Badge tone={notification.read ? "neutral" : "warning"}>{t(notification.read ? "read" : "unread")}</Badge>}
-                  />
-                ))}
-              </div>
-            </SectionPanel>
+            <PermissionGate module="reviews" action="view">
+              <SectionPanel
+                title="Reviews and ratings"
+                description="Moderate incoming product feedback before it appears publicly."
+                icon={Star}
+                tone="amber"
+              >
+                <ListPreview
+                  items={overviewQuery.data.reviews}
+                  href="/reviews"
+                  renderItem={(review) => (
+                    <VisualRow
+                      key={review.id}
+                      icon={Star}
+                      tone="amber"
+                      title={review.productName}
+                      description={`${review.authorName} / ${review.rating} ${t("stars")} / ${review.comment}`}
+                      meta={<StatusBadge value={review.status} />}
+                      action={
+                        <PermissionGate module="reviews" action="approve">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            disabled={review.status === "approved" || mutations.approveReview.isPending}
+                            onClick={() =>
+                              mutations.approveReview.mutate(review.id, {
+                                onSuccess: () => pushToast({ tone: "success", title: "Review approved" }),
+                              })
+                            }
+                          >
+                            <Check className="h-4 w-4" />
+                            {t("Approve")}
+                          </Button>
+                        </PermissionGate>
+                      }
+                    />
+                  )}
+                />
+              </SectionPanel>
+            </PermissionGate>
+            <PermissionGate module="notifications" action="view">
+              <SectionPanel title="Notifications" description="Operational alerts and admin messages." icon={Bell} tone="sky">
+                <ListPreview
+                  items={overviewQuery.data.notifications}
+                  href="/notifications"
+                  renderItem={(notification) => (
+                    <VisualRow
+                      key={notification.id}
+                      icon={Bell}
+                      tone="sky"
+                      title={notification.title}
+                      description={notification.message}
+                      meta={<Badge tone={notification.read ? "neutral" : "warning"}>{t(notification.read ? "read" : "unread")}</Badge>}
+                    />
+                  )}
+                />
+              </SectionPanel>
+            </PermissionGate>
           </>
         ) : null}
       </div>

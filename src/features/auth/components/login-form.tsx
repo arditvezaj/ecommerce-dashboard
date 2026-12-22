@@ -4,22 +4,25 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowRight, Check, LockKeyhole, Package, ShieldCheck, ShoppingBag } from "lucide-react";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/shared/form-field";
+import { ForgotPasswordDialog } from "@/features/auth/components/forgot-password-dialog";
 import { loginSchema, type LoginFormValues } from "@/schemas/auth";
 import { authService } from "@/services/auth-service";
 import { useI18n } from "@/i18n/i18n-provider";
 import { cn } from "@/lib/utils";
-import { getErrorMessage, getErrorRequestId } from "@/lib/errors";
+import { getErrorDescription, getErrorKey } from "@/lib/errors";
 import { useAuthStore } from "@/stores/auth-store";
 import { useToastStore } from "@/stores/toast-store";
 
 const demoAccounts = [
-  { label: "Administrator", email: "admin@example.test", role: "Full platform access" },
-  { label: "Manager", email: "manager@example.test", role: "Catalog, orders, and settings" },
-  { label: "Worker", email: "worker@example.test", role: "Inventory and fulfilment" },
+  { label: "Administrator", email: "admin@ag-market.com", role: "Full platform access" },
+  { label: "Manager", email: "manager@ag-market.com", role: "Catalog, orders, and settings" },
+  { label: "Worker", email: "worker@ag-market.com", role: "Inventory and fulfilment" },
+  { label: "Intern", email: "intern@ag-market.com", role: "Orders, products, and stock (read-only)" },
 ];
 
 function Brand() {
@@ -27,10 +30,10 @@ function Brand() {
   return (
     <div className="flex items-center gap-2.5">
       <span className="relative h-9 w-9 overflow-hidden rounded-lg border border-border bg-card">
-        <Image src="/brand/app-icon.png" alt={t("Ecommerce Admin")} fill sizes="36px" className="object-cover" priority />
+        <Image src="/brand/app-icon.png" alt="AG Market" fill sizes="36px" className="object-cover" priority />
       </span>
       <div className="leading-tight">
-        <p className="text-sm font-semibold">Ecommerce Admin</p>
+        <p className="text-sm font-semibold">AG Market</p>
         <p className="text-xs text-muted-foreground">{t("Commerce operations")}</p>
       </div>
     </div>
@@ -46,16 +49,20 @@ export function LoginForm() {
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      email: "admin@example.test",
+      email: "admin@ag-market.com",
       password: "password123",
     },
   });
 
+  const [twoFactorCode, setTwoFactorCode] = useState<string | null>(null);
+  const [forgotOpen, setForgotOpen] = useState(false);
+  const askingForCode = twoFactorCode !== null;
   const selectedEmail = useWatch({ control: form.control, name: "email" });
 
   const onSubmit = form.handleSubmit(async (values) => {
     try {
-      const result = await authService.login(values);
+      const code = twoFactorCode?.trim();
+      const result = await authService.login(code ? { ...values, twoFactorCode: code } : values);
       setSession(result.user, result.tokens);
       pushToast({
         tone: "success",
@@ -64,20 +71,26 @@ export function LoginForm() {
       });
       router.replace(searchParams.get("next") || "/dashboard");
     } catch (error) {
-      const requestId = getErrorRequestId(error);
+      const errorKey = getErrorKey(error);
+      // First answer for an account with two-factor on: ask for the code, it is not a failure.
+      if (errorKey === "auth.twoFactorRequired" && !askingForCode) {
+        setTwoFactorCode("");
+        return;
+      }
+      if (errorKey === "auth.twoFactorInvalid") {
+        setTwoFactorCode("");
+      }
       pushToast({
         tone: "error",
         title: "Sign in failed",
-        description: requestId
-          ? `${getErrorMessage(error)} Request ID: ${requestId}`
-          : getErrorMessage(error),
+        description: getErrorDescription(error),
       });
     }
   });
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <div className="grid min-h-screen lg:grid-cols-[minmax(0,1fr)_minmax(460px,560px)]">
+      <div className="grid min-h-screen lg:grid-cols-[minmax(0,1fr)_minmax(500px,640px)]">
         <section className="relative hidden overflow-hidden text-white lg:block">
           <Image
             src="/brand/login-operations-photo.png"
@@ -132,7 +145,7 @@ export function LoginForm() {
           <div className="pointer-events-none absolute -bottom-32 -left-16 h-96 w-96 rounded-full bg-emerald-300/20 blur-3xl dark:bg-emerald-500/10" aria-hidden />
           <div className="hero-pattern pointer-events-none absolute inset-0 opacity-60 invert mask-[radial-gradient(ellipse_at_center,black,transparent_70%)] dark:invert-0 dark:opacity-30" aria-hidden />
 
-          <div className="relative w-full max-w-md rounded-3xl border border-border/70 bg-card/80 p-7 shadow-xl shadow-primary/5 backdrop-blur-xl sm:p-9">
+          <div className="relative w-full max-w-lg rounded-3xl border border-border/70 bg-card/80 p-7 shadow-xl shadow-primary/5 backdrop-blur-xl sm:p-9">
             <div className="mb-8 lg:hidden">
               <Brand />
             </div>
@@ -140,61 +153,87 @@ export function LoginForm() {
             <span className="mb-5 flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/20">
               <LockKeyhole className="h-5 w-5" />
             </span>
-            <h2 className="text-2xl font-semibold tracking-tight">{t("Welcome back")}</h2>
-            <p className="mt-2 text-sm text-muted-foreground">
-              {t("Use a demo account with password")}{" "}
-              <span className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-xs font-medium text-foreground">password123</span>.
-            </p>
+            <h2 className="text-2xl font-semibold tracking-tight">
+              {t(askingForCode ? "Two-factor sign-in" : "Welcome back")}
+            </h2>
+            {askingForCode ? (
+              <p className="mt-2 text-sm text-muted-foreground">
+                {t("Enter the code from your authenticator app, or one of your recovery codes.")}
+              </p>
+            ) : null}
+            <div className={askingForCode ? "hidden" : undefined}>
+              <p className="mt-2 text-sm text-muted-foreground">
+                {t("Use a demo account with password")}{" "}
+                <span className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-xs font-medium text-foreground">password123</span>.
+              </p>
 
-            <div className="mt-6 grid gap-2" role="radiogroup" aria-label={t("Workspace")}>
-              {demoAccounts.map((account) => {
-                const selected = selectedEmail === account.email;
-                return (
-                  <button
-                    key={account.email}
-                    type="button"
-                    role="radio"
-                    aria-checked={selected}
-                    onClick={() => form.setValue("email", account.email, { shouldDirty: true, shouldValidate: true })}
-                    className={cn(
-                      "flex items-center gap-3 rounded-xl border px-3.5 py-3 text-left transition-all",
-                      selected
-                        ? "border-primary/50 bg-accent shadow-sm ring-1 ring-primary/20"
-                        : "border-border bg-background/60 hover:-translate-y-px hover:border-primary/30 hover:bg-muted/60",
-                    )}
-                  >
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-medium">{t(account.label)}</span>
-                      <span className="block truncate text-xs text-muted-foreground">
-                        {account.email} · {t(account.role)}
-                      </span>
-                    </span>
-                    <span
+              <div className="mt-6 grid grid-cols-1 gap-2" role="radiogroup" aria-label={t("Workspace")}>
+                {demoAccounts.map((account) => {
+                  const selected = selectedEmail === account.email;
+                  return (
+                    <button
+                      key={account.email}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      onClick={() => form.setValue("email", account.email, { shouldDirty: true, shouldValidate: true })}
                       className={cn(
-                        "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border",
-                        selected ? "border-primary bg-primary text-primary-foreground" : "border-input",
+                        "flex w-full min-w-0 items-center gap-3 rounded-xl border px-3.5 py-3 text-left transition-all",
+                        selected
+                          ? "border-primary/50 bg-accent shadow-sm ring-1 ring-primary/20"
+                          : "border-border bg-background/60 hover:-translate-y-px hover:border-primary/30 hover:bg-muted/60",
                       )}
                     >
-                      {selected ? <Check className="h-3 w-3" /> : null}
-                    </span>
-                  </button>
-                );
-              })}
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-medium">{t(account.label)}</span>
+                        <span className="block truncate text-xs text-muted-foreground">
+                          {account.email} · {t(account.role)}
+                        </span>
+                      </span>
+                      <span
+                        className={cn(
+                          "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border",
+                          selected ? "border-primary bg-primary text-primary-foreground" : "border-input",
+                        )}
+                      >
+                        {selected ? <Check className="h-3 w-3" /> : null}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             <form className="mt-6 space-y-4" onSubmit={onSubmit}>
-              <FormField label="Email" htmlFor="email" error={form.formState.errors.email?.message}>
-                <Input id="email" type="email" autoComplete="email" className="h-11" {...form.register("email")} />
-              </FormField>
-              <FormField label="Password" htmlFor="password" error={form.formState.errors.password?.message}>
-                <Input
-                  id="password"
-                  type="password"
-                  autoComplete="current-password"
-                  className="h-11"
-                  {...form.register("password")}
-                />
-              </FormField>
+              {askingForCode ? (
+                <FormField label="Authenticator or recovery code" htmlFor="twoFactorCode">
+                  <Input
+                    id="twoFactorCode"
+                    autoComplete="one-time-code"
+                    autoFocus
+                    required
+                    maxLength={20}
+                    className="h-11"
+                    value={twoFactorCode}
+                    onChange={(event) => setTwoFactorCode(event.target.value)}
+                  />
+                </FormField>
+              ) : (
+                <>
+                  <FormField label="Email" htmlFor="email" error={form.formState.errors.email?.message}>
+                    <Input id="email" type="email" autoComplete="email" className="h-11" {...form.register("email")} />
+                  </FormField>
+                  <FormField label="Password" htmlFor="password" error={form.formState.errors.password?.message}>
+                    <Input
+                      id="password"
+                      type="password"
+                      autoComplete="current-password"
+                      className="h-11"
+                      {...form.register("password")}
+                    />
+                  </FormField>
+                </>
+              )}
               <Button
                 type="submit"
                 className="group h-11 w-full shadow-lg shadow-primary/20"
@@ -203,10 +242,20 @@ export function LoginForm() {
                 {form.formState.isSubmitting ? t("Signing in...") : t("Sign in")}
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
               </Button>
+              <div className="text-center">
+                <button
+                  type="button"
+                  className="cursor-pointer text-sm font-medium text-primary hover:underline"
+                  onClick={() => (askingForCode ? setTwoFactorCode(null) : setForgotOpen(true))}
+                >
+                  {t(askingForCode ? "Back to sign in" : "Forgot password?")}
+                </button>
+              </div>
             </form>
           </div>
         </main>
       </div>
+      {forgotOpen ? <ForgotPasswordDialog email={selectedEmail} onClose={() => setForgotOpen(false)} /> : null}
     </div>
   );
 }

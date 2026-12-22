@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { translationsSchema } from "@/schemas/product";
 
 const imageSourceSchema = z
   .string()
@@ -19,6 +20,7 @@ export const categoryFormSchema = z.object({
   imageUrl: imageSourceSchema.optional().or(z.literal("")),
   active: z.boolean(),
   displayOrder: z.number().int().min(0),
+  translations: translationsSchema,
 });
 
 export type CategoryFormValues = z.infer<typeof categoryFormSchema>;

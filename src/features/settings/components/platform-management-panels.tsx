@@ -5,11 +5,13 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
+import { LinkButton } from "@/components/shared/link-button";
 import { PermissionGate } from "@/components/shared/permission-gate";
 import { SectionPanel, VisualRow } from "@/components/shared/section-panel";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { DealForm } from "@/features/deals/components/deal-form";
 import { useDealMutations } from "@/features/deals/hooks/use-deals";
+import { ListPreview } from "@/features/settings/components/list-preview";
 import {
   PaymentMethodForm,
   ShippingMethodForm,
@@ -18,6 +20,8 @@ import {
 import { useSettingsMutations } from "@/features/settings/hooks/use-settings-overview";
 import { useI18n } from "@/i18n/i18n-provider";
 import { useCurrencyFormatter } from "@/features/settings/hooks/use-app-settings";
+import { countryName } from "@/lib/countries";
+import { formatPercent } from "@/lib/utils";
 import type { UpsertDealInput } from "@/services/deals-service";
 import type {
   UpsertPaymentMethodInput,
@@ -55,7 +59,7 @@ export function PlatformManagementPanels({
   const dealMutations = useDealMutations();
   const settingsMutations = useSettingsMutations();
   const pushToast = useToastStore((state) => state.pushToast);
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const formatCurrency = useCurrencyFormatter();
 
   const closeDialog = () => {
@@ -121,20 +125,18 @@ export function PlatformManagementPanels({
       return;
     }
 
-    if (deleteTarget.kind === "deal") {
-      await dealMutations.deleteDeal.mutateAsync(deleteTarget.id);
-    }
+    const deleteRecord = {
+      deal: dealMutations.deleteDeal,
+      tax: settingsMutations.deleteTaxRule,
+      shipping: settingsMutations.deleteShippingMethod,
+      payment: settingsMutations.deletePaymentMethod,
+    }[deleteTarget.kind];
 
-    if (deleteTarget.kind === "tax") {
-      await settingsMutations.deleteTaxRule.mutateAsync(deleteTarget.id);
-    }
-
-    if (deleteTarget.kind === "shipping") {
-      await settingsMutations.deleteShippingMethod.mutateAsync(deleteTarget.id);
-    }
-
-    if (deleteTarget.kind === "payment") {
-      await settingsMutations.deletePaymentMethod.mutateAsync(deleteTarget.id);
+    try {
+      await deleteRecord.mutateAsync(deleteTarget.id);
+    } catch {
+      // The mutation cache already reports the failure; keep the dialog open to retry.
+      return;
     }
 
     pushToast({ tone: "success", title: "Record deleted" });
@@ -144,238 +146,272 @@ export function PlatformManagementPanels({
   return (
     <>
       <div className="grid gap-6 xl:grid-cols-2">
-        <SectionPanel
-          title="Coupons and discounts"
-          description="Live promotion codes and campaign usage."
-          icon={TicketPercent}
-          tone="rose"
-          action={
-            <PermissionGate module="coupons" action="create">
-              <Button type="button" size="sm" onClick={() => setOpenDialog("deal")}>
-                <Plus className="h-4 w-4" />
-                New coupon
-              </Button>
-            </PermissionGate>
-          }
-        >
-          <div className="grid gap-3 p-4">
-            {coupons.map((coupon) => (
-              <VisualRow
-                key={coupon.id}
-                icon={TicketPercent}
-                tone="rose"
-                title={coupon.name}
-                description={`${coupon.code} / ${
-                  coupon.type === "percentage"
-                    ? `${coupon.value}% ${t("off")}`
-                    : `${formatCurrency(coupon.value)} ${t("off")}`
-                } / ${coupon.usageCount} ${t("uses")}`}
-                meta={<StatusBadge value={coupon.active ? "active" : "inactive"} />}
-                action={
-                  <>
-                    <PermissionGate module="coupons" action="update">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => {
-                          setEditingDeal(coupon);
-                          setOpenDialog("deal");
-                        }}
-                      >
-                        <Pencil className="h-4 w-4" />
-                        Edit
-                      </Button>
-                    </PermissionGate>
-                    <PermissionGate module="coupons" action="delete">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        className="border-danger/25 text-danger hover:border-danger/40 hover:bg-danger-soft"
-                        onClick={() => setDeleteTarget({ kind: "deal", id: coupon.id, label: coupon.code })}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                        Delete
-                      </Button>
-                    </PermissionGate>
-                  </>
-                }
-              />
-            ))}
-          </div>
-        </SectionPanel>
-        <SectionPanel
-          title="Taxes"
-          description="Regional rules applied during checkout."
-          icon={Percent}
-          tone="amber"
-          action={
-            <PermissionGate module="taxes" action="create">
-              <Button type="button" size="sm" onClick={() => setOpenDialog("tax")}>
-                <Plus className="h-4 w-4" />
-                New tax
-              </Button>
-            </PermissionGate>
-          }
-        >
-          <div className="grid gap-3 p-4">
-            {taxRules.map((tax) => (
-              <VisualRow
-                key={tax.id}
-                icon={Percent}
-                tone="amber"
-                title={tax.name}
-                description={`${tax.region} / ${Math.round(tax.rate * 100)}% ${t("rate")}`}
-                meta={<StatusBadge value={tax.active ? "active" : "inactive"} />}
-                action={
-                  <>
-                    <PermissionGate module="taxes" action="update">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => {
-                          setEditingTaxRule(tax);
-                          setOpenDialog("tax");
-                        }}
-                      >
-                        <Pencil className="h-4 w-4" />
-                        Edit
-                      </Button>
-                    </PermissionGate>
-                    <PermissionGate module="taxes" action="delete">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        className="border-danger/25 text-danger hover:border-danger/40 hover:bg-danger-soft"
-                        onClick={() => setDeleteTarget({ kind: "tax", id: tax.id, label: tax.name })}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                        Delete
-                      </Button>
-                    </PermissionGate>
-                  </>
-                }
-              />
-            ))}
-          </div>
-        </SectionPanel>
-        <SectionPanel
-          title="Transport methods"
-          description="Fulfilment and delivery methods available to customers."
-          icon={Truck}
-          tone="sky"
-          action={
-            <PermissionGate module="shipping" action="create">
-              <Button type="button" size="sm" onClick={() => setOpenDialog("shipping")}>
-                <Plus className="h-4 w-4" />
-                New transport
-              </Button>
-            </PermissionGate>
-          }
-        >
-          <div className="grid gap-3 p-4">
-            {shippingMethods.map((method) => (
-              <VisualRow
-                key={method.id}
-                icon={Truck}
-                tone="sky"
-                title={method.name}
-                description={method.estimatedDays}
-                meta={<span className="text-sm font-semibold">{formatCurrency(method.price)}</span>}
-                action={
-                  <>
-                    <PermissionGate module="shipping" action="update">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => {
-                          setEditingShippingMethod(method);
-                          setOpenDialog("shipping");
-                        }}
-                      >
-                        <Pencil className="h-4 w-4" />
-                        Edit
-                      </Button>
-                    </PermissionGate>
-                    <PermissionGate module="shipping" action="delete">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        className="border-danger/25 text-danger hover:border-danger/40 hover:bg-danger-soft"
-                        onClick={() => setDeleteTarget({ kind: "shipping", id: method.id, label: method.name })}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                        Delete
-                      </Button>
-                    </PermissionGate>
-                  </>
-                }
-              />
-            ))}
-          </div>
-        </SectionPanel>
-        <SectionPanel
-          title="Payment methods"
-          description="Configured payment providers and status."
-          icon={CreditCard}
-          tone="indigo"
-          action={
-            <PermissionGate module="payments" action="create">
-              <Button type="button" size="sm" onClick={() => setOpenDialog("payment")}>
-                <Plus className="h-4 w-4" />
-                New payment
-              </Button>
-            </PermissionGate>
-          }
-        >
-          <div className="grid gap-3 p-4">
-            {paymentMethods.map((method) => (
-              <VisualRow
-                key={method.id}
-                icon={CreditCard}
-                tone="indigo"
-                title={method.name}
-                description={method.provider}
-                meta={<StatusBadge value={method.active ? "active" : "inactive"} />}
-                action={
-                  <>
-                    <PermissionGate module="payments" action="update">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => {
-                          setEditingPaymentMethod(method);
-                          setOpenDialog("payment");
-                        }}
-                      >
-                        <Pencil className="h-4 w-4" />
-                        Edit
-                      </Button>
-                    </PermissionGate>
-                    <PermissionGate module="payments" action="delete">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        className="border-danger/25 text-danger hover:border-danger/40 hover:bg-danger-soft"
-                        onClick={() => setDeleteTarget({ kind: "payment", id: method.id, label: method.name })}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                        Delete
-                      </Button>
-                    </PermissionGate>
-                  </>
-                }
-              />
-            ))}
-          </div>
-        </SectionPanel>
+        <PermissionGate module="coupons" action="view">
+          <SectionPanel
+            className="flex flex-col"
+            title="Coupons and discounts"
+            description="Live promotion codes and campaign usage."
+            icon={TicketPercent}
+            tone="rose"
+            action={
+              <PermissionGate module="coupons" action="create">
+                <Button type="button" size="sm" onClick={() => setOpenDialog("deal")}>
+                  <Plus className="h-4 w-4" />
+                  New coupon
+                </Button>
+              </PermissionGate>
+            }
+          >
+            <ListPreview
+              items={coupons}
+              href="/deals"
+              showCount
+              renderItem={(coupon) => (
+                <VisualRow
+                  key={coupon.id}
+                  icon={TicketPercent}
+                  tone="rose"
+                  title={coupon.name}
+                  description={`${coupon.code} / ${
+                    coupon.type === "free_shipping"
+                      ? t("Free delivery")
+                      : `${coupon.type === "percentage" ? `${coupon.value}%` : formatCurrency(coupon.value)} ${t("off")}`
+                  } / ${coupon.usageCount} ${t("uses")}`}
+                  meta={<StatusBadge value={coupon.active ? "active" : "inactive"} />}
+                  action={
+                    <>
+                      <PermissionGate module="coupons" action="update">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            setEditingDeal(coupon);
+                            setOpenDialog("deal");
+                          }}
+                        >
+                          <Pencil className="h-4 w-4" />
+                          Edit
+                        </Button>
+                      </PermissionGate>
+                      <PermissionGate module="coupons" action="delete">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="border-danger/25 text-danger hover:border-danger/40 hover:bg-danger-soft"
+                          onClick={() => setDeleteTarget({ kind: "deal", id: coupon.id, label: coupon.code })}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                          Delete
+                        </Button>
+                      </PermissionGate>
+                    </>
+                  }
+                />
+              )}
+            />
+          </SectionPanel>
+        </PermissionGate>
+        <PermissionGate module="taxes" action="view">
+          <SectionPanel
+            className="flex flex-col"
+            title="Taxes"
+            description="Regional rules applied during checkout."
+            icon={Percent}
+            tone="amber"
+            action={
+              <PermissionGate module="taxes" action="create">
+                <Button type="button" size="sm" onClick={() => setOpenDialog("tax")}>
+                  <Plus className="h-4 w-4" />
+                  New tax
+                </Button>
+              </PermissionGate>
+            }
+          >
+            <ListPreview
+              items={taxRules}
+              href="/settings/taxes"
+              showCount
+              renderItem={(tax) => (
+                <VisualRow
+                  key={tax.id}
+                  icon={Percent}
+                  tone="amber"
+                  title={tax.name}
+                  description={[tax.country ? countryName(tax.country, locale) : tax.region, tax.taxClass, `${formatPercent(tax.rate)} ${t("rate")}`]
+                    .filter(Boolean)
+                    .join(" / ")}
+                  meta={<StatusBadge value={tax.active ? "active" : "inactive"} />}
+                  action={
+                    <>
+                      <PermissionGate module="taxes" action="update">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            setEditingTaxRule(tax);
+                            setOpenDialog("tax");
+                          }}
+                        >
+                          <Pencil className="h-4 w-4" />
+                          Edit
+                        </Button>
+                      </PermissionGate>
+                      <PermissionGate module="taxes" action="delete">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="border-danger/25 text-danger hover:border-danger/40 hover:bg-danger-soft"
+                          onClick={() => setDeleteTarget({ kind: "tax", id: tax.id, label: tax.name })}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                          Delete
+                        </Button>
+                      </PermissionGate>
+                    </>
+                  }
+                />
+              )}
+            />
+          </SectionPanel>
+        </PermissionGate>
+        <PermissionGate module="shipping" action="view">
+          <SectionPanel
+            className="flex flex-col"
+            title="Transport methods"
+            description="Fulfilment and delivery methods available to customers."
+            icon={Truck}
+            tone="sky"
+            action={
+              <div className="flex flex-wrap gap-2">
+                <LinkButton href="/settings/shipping-zones">{t("Shipping zones")}</LinkButton>
+                <PermissionGate module="shipping" action="create">
+                  <Button type="button" size="sm" onClick={() => setOpenDialog("shipping")}>
+                    <Plus className="h-4 w-4" />
+                    New transport
+                  </Button>
+                </PermissionGate>
+              </div>
+            }
+          >
+            <ListPreview
+              items={shippingMethods}
+              href="/settings/shipping"
+              showCount
+              renderItem={(method) => (
+                <VisualRow
+                  key={method.id}
+                  icon={Truck}
+                  tone="sky"
+                  title={method.name}
+                  description={method.estimatedDays}
+                  meta={
+                    <>
+                      <span className="text-sm font-semibold">{formatCurrency(method.price)}</span>
+                      <StatusBadge value={method.active ? "active" : "inactive"} />
+                    </>
+                  }
+                  action={
+                    <>
+                      <PermissionGate module="shipping" action="update">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            setEditingShippingMethod(method);
+                            setOpenDialog("shipping");
+                          }}
+                        >
+                          <Pencil className="h-4 w-4" />
+                          Edit
+                        </Button>
+                      </PermissionGate>
+                      <PermissionGate module="shipping" action="delete">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="border-danger/25 text-danger hover:border-danger/40 hover:bg-danger-soft"
+                          onClick={() => setDeleteTarget({ kind: "shipping", id: method.id, label: method.name })}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                          Delete
+                        </Button>
+                      </PermissionGate>
+                    </>
+                  }
+                />
+              )}
+            />
+          </SectionPanel>
+        </PermissionGate>
+        <PermissionGate module="payments" action="view">
+          <SectionPanel
+            className="flex flex-col"
+            title="Payment methods"
+            description="Configured payment providers and status."
+            icon={CreditCard}
+            tone="indigo"
+            action={
+              <PermissionGate module="payments" action="create">
+                <Button type="button" size="sm" onClick={() => setOpenDialog("payment")}>
+                  <Plus className="h-4 w-4" />
+                  New payment
+                </Button>
+              </PermissionGate>
+            }
+          >
+            <ListPreview
+              items={paymentMethods}
+              href="/settings/payments"
+              showCount
+              renderItem={(method) => (
+                <VisualRow
+                  key={method.id}
+                  icon={CreditCard}
+                  tone="indigo"
+                  title={method.name}
+                  description={method.provider}
+                  meta={<StatusBadge value={method.active ? "active" : "inactive"} />}
+                  action={
+                    <>
+                      <PermissionGate module="payments" action="update">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            setEditingPaymentMethod(method);
+                            setOpenDialog("payment");
+                          }}
+                        >
+                          <Pencil className="h-4 w-4" />
+                          Edit
+                        </Button>
+                      </PermissionGate>
+                      <PermissionGate module="payments" action="delete">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="border-danger/25 text-danger hover:border-danger/40 hover:bg-danger-soft"
+                          onClick={() => setDeleteTarget({ kind: "payment", id: method.id, label: method.name })}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                          Delete
+                        </Button>
+                      </PermissionGate>
+                    </>
+                  }
+                />
+              )}
+            />
+          </SectionPanel>
+        </PermissionGate>
       </div>
       <Dialog
         open={openDialog === "deal"}

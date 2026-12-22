@@ -32,12 +32,25 @@ export function SettingsForm({
   const storeLogoUrl = useWatch({ control: form.control, name: "storeLogoUrl" });
 
   useEffect(() => {
-    form.reset(settings);
+    form.reset(settings, { keepDirtyValues: true });
   }, [form, settings]);
+
+  // The select cannot show the saved warehouse until its option exists, so
+  // apply the value again once the warehouses have loaded.
+  useEffect(() => {
+    if (warehouses.length > 0) {
+      form.setValue("defaultWarehouseId", form.getValues("defaultWarehouseId"));
+    }
+  }, [form, warehouses]);
   const { t } = useI18n();
 
+  const save = form.handleSubmit(async (values) => {
+    await onSubmit({ ...settings, ...values });
+    form.reset(values);
+  });
+
   return (
-    <form className="space-y-4" onSubmit={form.handleSubmit(onSubmit)}>
+    <form className="space-y-4" onSubmit={save}>
       <div className="grid gap-4 md:grid-cols-2">
         <FormField label="Store name" htmlFor="storeName" error={form.formState.errors.storeName?.message}>
           <Input id="storeName" {...form.register("storeName")} />
@@ -50,13 +63,14 @@ export function SettingsForm({
         </FormField>
         <FormField label="Currency" htmlFor="defaultCurrency" error={form.formState.errors.defaultCurrency?.message}>
           <Select id="defaultCurrency" {...form.register("defaultCurrency")}>
-            <option value="USD">USD</option>
             <option value="EUR">EUR</option>
+            <option value="USD">USD</option>
             <option value="HUF">HUF</option>
           </Select>
         </FormField>
         <FormField label="Default warehouse" htmlFor="defaultWarehouseId" error={form.formState.errors.defaultWarehouseId?.message}>
           <Select id="defaultWarehouseId" {...form.register("defaultWarehouseId")}>
+            <option value="">Select a warehouse.</option>
             {warehouses.map((warehouse) => (
               <option key={warehouse.id} value={warehouse.id}>
                 {warehouse.name}

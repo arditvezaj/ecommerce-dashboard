@@ -2,7 +2,10 @@
 
 import { env } from "@/lib/env";
 import { ApiError } from "@/lib/errors";
+import { translate } from "@/i18n/translations";
 import { useAuthStore } from "@/stores/auth-store";
+import { useUiStore } from "@/stores/ui-store";
+import { normalizeUser, type ApiUser } from "@/services/user-normalizer";
 import type {
   ApiErrorCode,
   ApiErrorResponse,
@@ -12,7 +15,6 @@ import type {
   PageRequest,
   PaginatedResponse,
 } from "@/types/api";
-import type { User } from "@/types/domain";
 
 type RequestMethod = "GET" | "POST" | "PATCH" | "DELETE";
 
@@ -33,7 +35,7 @@ type FormRequestOptions = Omit<RequestOptions<FormData>, "body"> & {
 };
 
 type AuthResult = {
-  user: User;
+  user: ApiUser;
   tokens: AuthTokens;
 };
 
@@ -128,6 +130,11 @@ function authHeader(accessToken?: string | null): Record<string, string> {
   return accessToken ? { Authorization: `Bearer ${accessToken}` } : {};
 }
 
+/** The dashboard language, so the API answers errors and validation messages in it. */
+function languageHeader(): Record<string, string> {
+  return { "Accept-Language": useUiStore.getState().locale };
+}
+
 function mergeHeaders(headers: HeadersInit | undefined, extraHeaders: Record<string, string>) {
   const merged = new Headers(headers);
 
@@ -154,7 +161,7 @@ async function parseJsonResponse<TResponse>(response: Response): Promise<TRespon
 async function toApiError(response: Response): Promise<ApiError> {
   const fallback: ApiErrorResponse = {
     code: statusCodeMap[response.status] ?? "SERVER_ERROR",
-    message: `Request failed with status ${response.status}.`,
+    message: translate(useUiStore.getState().locale, "Something went wrong."),
     requestId: response.headers.get("x-request-id") ?? undefined,
   };
 
@@ -164,6 +171,7 @@ async function toApiError(response: Response): Promise<ApiError> {
 
   return new ApiError({
     code: payload.code ?? fallback.code,
+    errorKey: payload.errorKey,
     message: payload.message ?? fallback.message,
     issues: payload.issues,
     requestId: payload.requestId ?? fallback.requestId,
@@ -183,7 +191,7 @@ async function refreshAuthSession() {
 
   refreshPromise = fetch(buildUrl("/auth/refresh"), {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...languageHeader() },
     body: JSON.stringify({ refreshToken }),
   })
     .then(async (response) => {
@@ -193,7 +201,7 @@ async function refreshAuthSession() {
       }
 
       const result = await parseJsonResponse<AuthResult>(response);
-      useAuthStore.getState().setSession(result.user, result.tokens);
+      useAuthStore.getState().setSession(normalizeUser(result.user), result.tokens);
       return result.tokens.accessToken;
     })
     .catch(() => {
@@ -207,6 +215,21 @@ async function refreshAuthSession() {
   return refreshPromise;
 }
 
+/** 401s about what the user typed: the session is fine, so a new token would not help. */
+const CREDENTIAL_ERRORS: ReadonlySet<string> = new Set([
+  "auth.passwordIncorrect",
+  "auth.twoFactorInvalid",
+  "auth.twoFactorRequired",
+]);
+
+async function isCredentialError(response: Response) {
+  const payload = (await response
+    .clone()
+    .json()
+    .catch(() => null)) as Partial<ApiErrorResponse> | null;
+  return CREDENTIAL_ERRORS.has(payload?.errorKey ?? "");
+}
+
 async function fetchWithRefresh(
   path: string,
   init: RequestInit,
@@ -217,10 +240,13 @@ async function fetchWithRefresh(
   const accessToken = auth ? useAuthStore.getState().accessToken : null;
   const response = await fetch(buildUrl(path, query), {
     ...init,
-    headers: mergeHeaders(init.headers, auth ? authHeader(accessToken) : {}),
+    headers: mergeHeaders(init.headers, {
+      ...languageHeader(),
+      ...(auth ? authHeader(accessToken) : {}),
+    }),
   });
 
-  if (!auth || !retryOnUnauthorized || response.status !== 401) {
+  if (!auth || !retryOnUnauthorized || response.status !== 401 || (await isCredentialError(response))) {
     return response;
   }
 
@@ -231,7 +257,7 @@ async function fetchWithRefresh(
 
   return fetch(buildUrl(path, query), {
     ...init,
-    headers: mergeHeaders(init.headers, authHeader(nextAccessToken)),
+    headers: mergeHeaders(init.headers, { ...languageHeader(), ...authHeader(nextAccessToken) }),
   });
 }
 
@@ -288,6 +314,51 @@ export async function requestFormData<TResponse>({
   }
 
   return parseJsonResponse<TResponse>(response);
+}
+
+export type FileDownload = {
+  blob: Blob;
+  /** From the server's Content-Disposition header; null when it sent none. */
+  filename: string | null;
+};
+
+/** File name from a Content-Disposition header (`filename*=` preferred over `filename=`). */
+export function filenameFromContentDisposition(header: string | null): string | null {
+  if (!header) {
+    return null;
+  }
+
+  const encoded = /filename\*\s*=\s*(?:UTF-8|utf-8)''([^;]+)/.exec(header);
+  if (encoded) {
+    try {
+      return decodeURIComponent(encoded[1].trim());
+    } catch {
+      // Malformed encoding: fall through to the plain parameter.
+    }
+  }
+
+  const plain = /filename\s*=\s*(?:"([^"]*)"|([^;]+))/.exec(header);
+  const name = (plain?.[1] ?? plain?.[2])?.trim();
+  return name || null;
+}
+
+/** Authenticated GET of a binary file (e.g. an invoice PDF), with the usual token refresh. */
+export async function requestFile({
+  path,
+  query,
+  auth = true,
+  retryOnUnauthorized = true,
+}: Omit<RequestOptions<never>, "method" | "body">): Promise<FileDownload> {
+  const response = await fetchWithRefresh(path, { method: "GET" }, query, auth, retryOnUnauthorized);
+
+  if (!response.ok) {
+    throw await toApiError(response);
+  }
+
+  return {
+    blob: await response.blob(),
+    filename: filenameFromContentDisposition(response.headers.get("content-disposition")),
+  };
 }
 
 export function collectionData<TItem>(
