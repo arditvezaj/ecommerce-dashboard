@@ -115,7 +115,7 @@ export function AuditLogsPage() {
           />
           <MetricChip label="Current page" value={formatNumber(auditLogsQuery.data?.meta.page ?? 1)} tone="sky" />
         </div>
-        <div className="surface-panel grid gap-3 rounded-2xl p-4 md:grid-cols-2 lg:grid-cols-[minmax(200px,1fr)_minmax(0,220px)_minmax(0,180px)] md:[&>*:first-child]:col-span-2 lg:[&>*:first-child]:col-span-1">
+        <div className="surface-panel grid gap-3 rounded-2xl p-4 md:grid-cols-2 lg:grid-cols-[minmax(200px,1fr)_minmax(200px,auto)_minmax(180px,auto)] md:[&>*:first-child]:col-span-2 lg:[&>*:first-child]:col-span-1">
           <Input
             placeholder="Search actors, targets, modules..."
             value={request.search}

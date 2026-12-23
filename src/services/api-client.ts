@@ -178,6 +178,11 @@ async function toApiError(response: Response): Promise<ApiError> {
   });
 }
 
+/** No answer about the token itself: worth trying again later, and no reason to sign out. */
+export function isTemporaryStatus(status: number) {
+  return status === 429 || status >= 500;
+}
+
 async function refreshAuthSession() {
   if (refreshPromise) {
     return refreshPromise;
@@ -195,6 +200,11 @@ async function refreshAuthSession() {
     body: JSON.stringify({ refreshToken }),
   })
     .then(async (response) => {
+      // The server is down, restarting or busy, not refusing the token: keep the session.
+      if (isTemporaryStatus(response.status)) {
+        return null;
+      }
+
       if (!response.ok) {
         useAuthStore.getState().logout();
         return null;
@@ -204,10 +214,8 @@ async function refreshAuthSession() {
       useAuthStore.getState().setSession(normalizeUser(result.user), result.tokens);
       return result.tokens.accessToken;
     })
-    .catch(() => {
-      useAuthStore.getState().logout();
-      return null;
-    })
+    // Offline or an unreadable answer: keep the session and let the request fail as it did.
+    .catch(() => null)
     .finally(() => {
       refreshPromise = null;
     });

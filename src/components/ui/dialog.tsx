@@ -1,6 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
+import { useEffect, useId, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/i18n-provider";
 import { cn } from "@/lib/utils";
@@ -14,15 +15,52 @@ export type DialogProps = {
   className?: string;
 };
 
+const openDialogs: string[] = [];
+
 export function Dialog({ open, title, description, children, onClose, className }: DialogProps) {
   const { t } = useI18n();
+  const id = useId();
+  const pressedOnBackdrop = useRef(false);
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  });
+
+  useEffect(() => {
+    if (!open) return;
+    openDialogs.push(id);
+    const onKeyDown = (event: KeyboardEvent) => {
+      // Only the topmost dialog closes on Escape.
+      if (event.key === "Escape" && openDialogs[openDialogs.length - 1] === id) {
+        event.preventDefault();
+        onCloseRef.current();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      openDialogs.splice(openDialogs.indexOf(id), 1);
+    };
+  }, [open, id]);
 
   if (!open) {
     return null;
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[2px]" role="presentation">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[2px]"
+      role="presentation"
+      // Close only when the press starts and ends on the backdrop, so a text
+      // selection dragged out of the dialog doesn't dismiss it.
+      onMouseDown={(event) => {
+        pressedOnBackdrop.current = event.target === event.currentTarget;
+      }}
+      onClick={(event) => {
+        if (pressedOnBackdrop.current && event.target === event.currentTarget) onClose();
+        pressedOnBackdrop.current = false;
+      }}
+    >
       <div
         className={cn(
           "max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-xl border border-border bg-card shadow-xl",

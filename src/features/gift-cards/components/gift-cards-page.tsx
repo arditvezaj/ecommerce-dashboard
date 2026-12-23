@@ -304,7 +304,7 @@ export function GiftCardsPage() {
         }
       />
       <div className="space-y-6 px-4 pb-8 pt-4 sm:px-8">
-        <div className="surface-panel grid gap-3 rounded-2xl p-4 sm:grid-cols-[minmax(0,1fr)_180px]">
+        <div className="surface-panel grid gap-3 rounded-2xl p-4 sm:grid-cols-[minmax(0,1fr)_minmax(180px,auto)]">
           <Input
             placeholder="Search last 4 characters or recipient..."
             aria-label="Search last 4 characters or recipient..."
