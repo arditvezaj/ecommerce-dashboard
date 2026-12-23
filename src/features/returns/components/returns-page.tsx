@@ -94,7 +94,7 @@ export function ReturnsPage() {
     <RouteGuard module="orders" action="view">
       <PageHeader title="Returns" description="Answer return requests, receive the items and refund them." />
       <div className="space-y-6 px-4 pb-8 pt-4 sm:px-8">
-        <div className="surface-panel grid gap-3 rounded-2xl p-4 md:grid-cols-[minmax(220px,1fr)_220px]">
+        <div className="surface-panel grid gap-3 rounded-2xl p-4 md:grid-cols-[minmax(220px,1fr)_minmax(220px,auto)]">
           <Input
             placeholder="Search returns, orders, customers..."
             value={request.search}

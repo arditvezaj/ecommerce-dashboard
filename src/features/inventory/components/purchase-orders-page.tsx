@@ -474,7 +474,7 @@ export function PurchaseOrdersPage() {
         }
       />
       <div className="space-y-6 px-4 pb-8 pt-4 sm:px-8">
-        <div className="surface-panel grid gap-3 rounded-2xl p-4 md:grid-cols-[minmax(220px,1fr)_200px_220px]">
+        <div className="surface-panel grid gap-3 rounded-2xl p-4 md:grid-cols-[minmax(220px,1fr)_minmax(200px,auto)_minmax(220px,auto)]">
           <Input
             placeholder="Search purchase orders..."
             aria-label="Search purchase orders..."

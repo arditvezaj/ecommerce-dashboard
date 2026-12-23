@@ -230,7 +230,7 @@ export function ProductsPage() {
           />
           <MetricChip label="Selected" value={formatNumber(selectedIds.length)} tone="rose" />
         </div>
-        <div className="surface-panel grid gap-3 rounded-2xl p-4 md:grid-cols-2 xl:grid-cols-[minmax(220px,1fr)_repeat(3,minmax(0,170px))_auto]">
+        <div className="surface-panel grid gap-3 rounded-2xl p-4 md:grid-cols-2 xl:grid-cols-[minmax(200px,1fr)_repeat(3,minmax(11.5rem,auto))_auto]">
           <Input
             placeholder="Search products, SKUs, slugs..."
             value={request.search}

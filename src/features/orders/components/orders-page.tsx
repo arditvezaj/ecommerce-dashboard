@@ -259,40 +259,42 @@ export function OrdersPage() {
       />
       <div className="space-y-6 px-4 pb-8 pt-4 sm:px-8">
         <div className="surface-panel rounded-2xl p-3">
-          <div className="flex flex-col gap-3 xl:flex-row xl:items-center">
-            <div className="relative min-w-0 flex-1">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                className="pl-9"
-                placeholder="Search orders, customers, emails..."
-                value={request.search}
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <div className="relative min-w-0 flex-1">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  className="pl-9"
+                  placeholder="Search orders, customers, emails..."
+                  value={request.search}
+                  onChange={(event) =>
+                    setRequest((current) => ({
+                      ...current,
+                      search: event.target.value,
+                      page: 1,
+                    }))
+                  }
+                />
+              </div>
+              <Select
+                className="sm:w-auto sm:min-w-52 sm:shrink-0"
+                aria-label="Filter orders by payment status"
+                value={request.paymentStatus ?? "all"}
                 onChange={(event) =>
                   setRequest((current) => ({
                     ...current,
-                    search: event.target.value,
+                    paymentStatus: event.target.value as PaymentStatus | "all",
                     page: 1,
                   }))
                 }
-              />
+              >
+                {paymentStatusFilters.map((filter) => (
+                  <option key={filter.value} value={filter.value}>
+                    {t(filter.label)}
+                  </option>
+                ))}
+              </Select>
             </div>
-            <Select
-              className="xl:w-48"
-              aria-label="Filter orders by payment status"
-              value={request.paymentStatus ?? "all"}
-              onChange={(event) =>
-                setRequest((current) => ({
-                  ...current,
-                  paymentStatus: event.target.value as PaymentStatus | "all",
-                  page: 1,
-                }))
-              }
-            >
-              {paymentStatusFilters.map((filter) => (
-                <option key={filter.value} value={filter.value}>
-                  {t(filter.label)}
-                </option>
-              ))}
-            </Select>
             <div
               className="flex flex-wrap gap-2"
               aria-label={t("Filter orders by status")}

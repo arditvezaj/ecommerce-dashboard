@@ -144,7 +144,7 @@ export function InventoryPage() {
           <MetricChip label="Low stock rows" value={formatNumber(visibleLowStock)} tone="amber" />
           <MetricChip label="Warehouses" value={formatNumber(warehousesQuery.data?.length ?? 0)} tone="sky" />
         </div>
-        <div className="surface-panel grid gap-3 rounded-2xl p-4 md:grid-cols-[minmax(220px,1fr)_220px_auto]">
+        <div className="surface-panel grid gap-3 rounded-2xl p-4 md:grid-cols-[minmax(220px,1fr)_minmax(220px,auto)_auto]">
           <Input
             placeholder="Search stock, SKUs, warehouses..."
             value={request.search}
