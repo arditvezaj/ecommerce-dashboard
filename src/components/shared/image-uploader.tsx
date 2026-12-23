@@ -200,7 +200,12 @@ export function ImageUploader({
         </div>
       )}
       {cameraOpen ? (
-        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/70 p-4">
+        <div
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/70 p-4"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) closeCamera();
+          }}
+        >
           <div className="w-full max-w-2xl rounded-lg border border-border bg-card p-4 shadow-2xl">
             <div className="mb-3 flex items-center justify-between gap-3">
               <h2 className="font-semibold">{t("Take a picture")}</h2>
